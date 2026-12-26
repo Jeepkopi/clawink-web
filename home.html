@@ -3,45 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20208%22%3E%3Cpath%20d%3D%22M100%2014c32%2046%2066%2078%2066%20116a66%2066%200%200%201-132%200c0-38%2034-70%2066-116z%22%20fill%3D%22%2322e57f%22/%3E%3Cpath%20fill%3D%22%23070b09%22%20d%3D%22M84%2082c-4%2034-14%2060-30%2084%2024-18%2038-48%2042-80zM112%2088c-2%2040-12%2070-28%2098%2026-22%2042-56%2042-94zM140%20108c-2%2026-10%2046-22%2066%2020-16%2032-38%2034-62z%22/%3E%3C/svg%3E">
 <title>ClawInk - Bikin tokenmu</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
-  body{background:#0f1115;color:#e8eaf0;font:16px/1.55 system-ui,sans-serif}
+  body{background:#070b09;color:#eef7f1;font:16px/1.55 system-ui,sans-serif}
   .wrap{max-width:900px;margin:0 auto;padding:0 18px}
   nav.wrap{display:flex;align-items:center;justify-content:space-between;padding-top:16px;padding-bottom:16px}
   .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
-  .btn{display:inline-block;background:#f4713c;color:#14100e;font-weight:700;text-decoration:none;border-radius:12px;padding:13px 24px}
-  .btn.ghost{background:transparent;color:#e8eaf0;border:1px solid #3a4050}
+  .btn{display:inline-block;background:#22e57f;color:#04140b;font-weight:700;text-decoration:none;border-radius:12px;padding:13px 24px}
+  .btn.ghost{background:transparent;color:#eef7f1;border:1px solid #2a4a37}
   .btn.small{padding:8px 16px;font-size:14px}
-  .hero{text-align:center;padding:44px 0 52px;background:radial-gradient(ellipse at top,rgba(244,113,60,.22),transparent 65%)}
+  .hero{text-align:center;padding:44px 0 52px;background:radial-gradient(ellipse at top,rgba(34,229,127,.18),transparent 65%)}
   .badge{display:inline-block;border:1px solid #8a6d1d;background:#3a2f10;border-radius:999px;padding:4px 14px;font-size:13px}
   h1{font-size:clamp(34px,9vw,58px);line-height:1.12;margin:18px 0 14px;letter-spacing:-.02em}
-  h1 span{color:#f4713c}
-  .hero p{color:#aab1be;max-width:460px;margin:0 auto 26px}
+  h1 span{color:#22e57f}
+  .hero p{color:#a7bdb0;max-width:460px;margin:0 auto 26px}
   .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
   section{padding-top:34px}
   h2{font-size:22px;margin-bottom:14px}
   .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
-  .card{background:#181b22;border:1px solid #272b35;border-radius:14px;padding:16px}
-  .num{width:34px;height:34px;border-radius:10px;background:#f4713c;color:#14100e;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
-  .card p,.muted{color:#9aa1ad;font-size:14px}
+  .card{background:#0d1410;border:1px solid #1b2e23;border-radius:14px;padding:16px}
+  .num{width:34px;height:34px;border-radius:10px;background:#22e57f;color:#04140b;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+  .card p,.muted{color:#8ea598;font-size:14px}
   .token{display:flex;gap:12px;align-items:center}
-  .avatar{flex:none;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#14100e}
+  .avatar{flex:none;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#04140b}
   .token div:last-child{min-width:0;overflow-wrap:anywhere}
-  .fee{font-size:40px;font-weight:800;color:#f4713c}
-  footer.wrap{padding:36px 18px;color:#7d8491;font-size:13px;text-align:center}
-  #lang{width:auto;margin:0;background:transparent;color:#e8eaf0;border:1px solid #3a4050;border-radius:10px;padding:7px 12px;font:700 14px system-ui,sans-serif}
+  .fee{font-size:40px;font-weight:800;color:#22e57f}
+  footer.wrap{padding:36px 18px;color:#6f857a;font-size:13px;text-align:center}
+  #lang{width:auto;margin:0;background:transparent;color:#eef7f1;border:1px solid #2a4a37;border-radius:10px;padding:7px 12px;font:700 14px system-ui,sans-serif}
+  i{font-style:normal;color:#22e57f}
+  .bigmark svg{filter:drop-shadow(0 0 18px rgba(34,229,127,.45))}
+  .tag{font-size:12px;letter-spacing:3px;color:#8ea598;margin:6px 0 16px}
 </style>
 </head>
 <body>
 <nav class="wrap">
   <div class="logo">
-    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
-      <rect width="34" height="34" rx="10" fill="#f4713c"/>
-      <path d="M10 8 L8 25 M17 7 L15 27 M24 9 L22 24" stroke="#14100e" stroke-width="3.4" stroke-linecap="round" fill="none"/>
-    </svg>
-    ClawInk
+    <svg width="34" height="34" viewBox="28 12 144 186" aria-hidden="true"><path d="M100 14c32 46 66 78 66 116a66 66 0 0 1-132 0c0-38 34-70 66-116z" fill="#22e57f"/><path fill="#070b09" d="M84 82c-4 34-14 60-30 84 24-18 38-48 42-80zM112 88c-2 40-12 70-28 98 26-22 42-56 42-94zM140 108c-2 26-10 46-22 66 20-16 32-38 34-62z"/></svg>
+    <span>Claw<i>Ink</i></span>
   </div>
   <div style="display:flex;gap:8px;align-items:center">
     <button id="lang" type="button">EN</button>
@@ -51,6 +52,8 @@
 
 <header class="hero">
   <div class="wrap">
+    <div class="bigmark"><svg width="92" height="92" viewBox="28 12 144 186" aria-hidden="true"><path d="M100 14c32 46 66 78 66 116a66 66 0 0 1-132 0c0-38 34-70 66-116z" fill="#22e57f"/><path fill="#070b09" d="M84 82c-4 34-14 60-30 84 24-18 38-48 42-80zM112 88c-2 40-12 70-28 98 26-22 42-56 42-94zM140 108c-2 26-10 46-22 66 20-16 32-38 34-62z"/></svg></div>
+    <div class="tag">MULTI-CHAIN TOKEN LAUNCHER</div>
     <span class="badge">Mode latihan · Base Sepolia</span>
     <h1>Bikin tokenmu,<br><span>dapat bagianmu</span></h1>
     <p>Buat token dalam hitungan menit. Setiap kali token itu dibeli atau dijual, pembuatnya ikut mendapat fee.</p>
@@ -163,7 +166,7 @@ function L(id, en) { return LANG === 'en' ? en : id; }
     ], reader);
     var n = (await factory.getTokenCount()).toNumber();
     count.textContent = n ? n + L(' token sudah dibuat', ' tokens created') : L('Belum ada token. Jadilah yang pertama.', 'No tokens yet. Be the first.');
-    var colors = ['#f4713c', '#f2b84b', '#6fd3a5', '#7fb2ff', '#c79bff'];
+    var colors = ['#22e57f', '#7dffb0', '#0fae62', '#a8f07a', '#3fd9b0'];
     for (var i = n - 1; i >= 0 && i >= n - 6; i--) {
       var address = await factory.allTokens(i);
       var t = new ethers.Contract(address, [

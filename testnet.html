@@ -3,38 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20208%22%3E%3Cpath%20d%3D%22M100%2014c32%2046%2066%2078%2066%20116a66%2066%200%200%201-132%200c0-38%2034-70%2066-116z%22%20fill%3D%22%2322e57f%22/%3E%3Cpath%20fill%3D%22%23070b09%22%20d%3D%22M84%2082c-4%2034-14%2060-30%2084%2024-18%2038-48%2042-80zM112%2088c-2%2040-12%2070-28%2098%2026-22%2042-56%2042-94zM140%20108c-2%2026-10%2046-22%2066%2020-16%2032-38%2034-62z%22/%3E%3C/svg%3E">
 <title>ClawInk Testnet</title>
 <style>
   *{box-sizing:border-box}
-  body{margin:0;background:#0f1115;color:#e8eaf0;font:16px/1.45 system-ui,sans-serif;padding:16px}
+  body{margin:0;background:#070b09;color:#eef7f1;font:16px/1.45 system-ui,sans-serif;padding:16px}
   main{max-width:520px;margin:0 auto}
   h1{font-size:22px;margin:4px 0}
   h2{font-size:16px;margin:0 0 10px}
-  .sub,.muted{color:#9aa1ad;font-size:14px}
+  .sub,.muted{color:#8ea598;font-size:14px}
   .warn{background:#3a2f10;border:1px solid #8a6d1d;border-radius:10px;padding:10px;font-size:14px;margin:12px 0}
-  section{background:#181b22;border:1px solid #272b35;border-radius:12px;padding:14px;margin:12px 0}
+  section{background:#0d1410;border:1px solid #1b2e23;border-radius:12px;padding:14px;margin:12px 0}
   input,select,button{width:100%;font:inherit;border-radius:10px;padding:12px;margin:6px 0}
-  input,select{background:#0f1115;color:inherit;border:1px solid #333846}
-  button{background:#f4713c;color:#14100e;border:0;font-weight:700}
-  button.alt{background:#2a2f3b;color:#e8eaf0}
+  input,select{background:#070b09;color:inherit;border:1px solid #25402f}
+  button{background:#22e57f;color:#04140b;border:0;font-weight:700}
+  button.alt{background:#14261c;color:#eef7f1}
   button:disabled{opacity:.45}
-  a{color:#7fb2ff}
+  a{color:#7dffb0}
   dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:8px 0;font-size:14px}
-  dt{color:#9aa1ad}
+  dt{color:#8ea598}
   dd{margin:0;text-align:right;overflow-wrap:anywhere}
-  #status{position:sticky;bottom:8px;background:#222836;border:1px solid #39435a;border-radius:10px;padding:12px;font-size:14px;overflow-wrap:anywhere}
+  #status{position:sticky;bottom:8px;background:#10201a;border:1px solid #2a5a41;border-radius:10px;padding:12px;font-size:14px;overflow-wrap:anywhere}
   [hidden]{display:none!important}
-  #lang{width:auto;margin:0;background:transparent;color:#e8eaf0;border:1px solid #3a4050;border-radius:10px;padding:7px 12px;font:700 14px system-ui,sans-serif}
+  #lang{width:auto;margin:0;background:transparent;color:#eef7f1;border:1px solid #2a4a37;border-radius:10px;padding:7px 12px;font:700 14px system-ui,sans-serif}
   .top{display:flex;justify-content:space-between;align-items:center}
   .top a{color:inherit;text-decoration:none}
+  i{font-style:normal;color:#22e57f}
+  .top .brand{display:inline-flex;align-items:center;gap:7px;vertical-align:middle}
+  .tag{font-size:11px;letter-spacing:2.5px;color:#8ea598;margin:0 0 4px}
 </style>
 </head>
 <body>
 <main>
   <div class="top">
-    <h1><a href="home.html">ClawInk</a> <span class="muted">testnet</span></h1>
+    <h1><a class="brand" href="home.html"><svg width="24" height="24" viewBox="28 12 144 186" aria-hidden="true"><path d="M100 14c32 46 66 78 66 116a66 66 0 0 1-132 0c0-38 34-70 66-116z" fill="#22e57f"/><path fill="#070b09" d="M84 82c-4 34-14 60-30 84 24-18 38-48 42-80zM112 88c-2 40-12 70-28 98 26-22 42-56 42-94zM140 108c-2 26-10 46-22 66 20-16 32-38 34-62z"/></svg><span>Claw<i>Ink</i></span></a> <span class="muted">testnet</span></h1>
     <button id="lang" type="button">EN</button>
   </div>
+  <div class="tag">MULTI-CHAIN TOKEN LAUNCHER</div>
   <div class="sub">Buat, beli, dan jual token di Base Sepolia</div>
   <div class="warn">Halaman latihan. Pakai hanya uang tes dan dompet latihan. Kontrak belum diaudit.</div>
 
