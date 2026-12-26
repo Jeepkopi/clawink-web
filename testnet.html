@@ -65,7 +65,8 @@
     <dl>
       <dt>Alamat</dt><dd id="addr">-</dd>
       <dt>Token saya</dt><dd id="mybal">-</dd>
-      <dt>ETH di dalam kurva</dt><dd id="reserve">-</dd>
+      <dt>ETH di pasar</dt><dd id="reserve">-</dd>
+      <dt>Pasar</dt><dd>Uniswap v3</dd>
     </dl>
     <button id="reload" class="alt">Muat ulang data</button>
   </section>
@@ -88,12 +89,11 @@
   <section>
     <h2>Fee (0,5% pembuat + 0,5% platform)</h2>
     <dl>
-      <dt>Bagian pembuat</dt><dd id="cfee">-</dd>
-      <dt>Bagian platform</dt><dd id="pfee">-</dd>
+      <dt>Belum dibagikan (ETH)</dt><dd id="feeEth">-</dd>
+      <dt>Belum dibagikan (token)</dt><dd id="feeTok">-</dd>
     </dl>
-    <button id="wc" class="alt" hidden>Tarik fee pembuat</button>
-    <button id="wp" class="alt" hidden>Tarik fee platform</button>
-    <div class="muted">Tombol tarik muncul hanya untuk dompet yang berhak.</div>
+    <button id="collect" class="alt" disabled>Bagikan fee</button>
+    <div class="muted">Fee langsung dikirim ke pembuat token dan platform, masing-masing separuh.</div>
   </section>
 
   <div id="status">Memuat...</div>
@@ -122,7 +122,8 @@ function L(id, en) { return LANG === 'en' ? en : id; }
  "Memuat daftar...": "Loading list...",
  "Alamat": "Address",
  "Token saya": "My tokens",
- "ETH di dalam kurva": "ETH in the curve",
+ "ETH di pasar": "ETH in the market",
+ "Pasar": "Market",
  "Muat ulang data": "Reload data",
  "Beli": "Buy",
  "Jumlah ETH, mis. 0.0001": "ETH amount, e.g. 0.0001",
@@ -130,11 +131,10 @@ function L(id, en) { return LANG === 'en' ? en : id; }
  "Jumlah token, mis. 10000": "Token amount, e.g. 10000",
  "Isi semua token saya": "Use all my tokens",
  "Fee (0,5% pembuat + 0,5% platform)": "Fees (0.5% creator + 0.5% platform)",
- "Bagian pembuat": "Creator share",
- "Bagian platform": "Platform share",
- "Tarik fee pembuat": "Claim creator fees",
- "Tarik fee platform": "Claim platform fees",
- "Tombol tarik muncul hanya untuk dompet yang berhak.": "Claim buttons appear only for the entitled wallet.",
+ "Belum dibagikan (ETH)": "Not yet paid out (ETH)",
+ "Belum dibagikan (token)": "Not yet paid out (token)",
+ "Bagikan fee": "Pay out fees",
+ "Fee langsung dikirim ke pembuat token dan platform, masing-masing separuh.": "Fees go straight to the token creator and the platform, half each.",
  "Memuat...": "Loading..."
 };
   document.documentElement.lang = LANG;
@@ -161,33 +161,43 @@ function L(id, en) { return LANG === 'en' ? en : id; }
   var say = function (t) { $('status').textContent = t; };
   if (!window.ethers) { say(L('Pustaka ethers gagal dimuat. Cek internet, lalu muat ulang.', 'The ethers library failed to load. Check your internet and reload.')); return; }
 
-  var FACTORY = '0x63c32f022F1622777106f23cC281a214ECb1e56d';
+  var FACTORY = '0xC5C0f4cC2e7087eA371B5547b9229F68e7f05E42';
+  // Kontrak resmi Uniswap v3 di Base Sepolia
+  var ROUTER = '0x94cC0AaC535CCDB3C01d6787D6413C739ae12bc4';
+  var QUOTER = '0xC5290058841028F1614F3A6F0F5816cAd0df5E27';
+  var NPM = '0x27F971cb582BF9E50F397e4d29a5C7A34f11faA2';
+  var WETH = '0x4200000000000000000000000000000000000006';
+  var POOL_FEE = 10000, ROUTER_SELF = '0x0000000000000000000000000000000000000002';
   var CHAIN_ID = 84532, CHAIN_HEX = '0x14a34';
   var FACTORY_ABI = [
-    'function createToken(string,string) returns (address)',
+    'function createToken(string,string,bytes32) returns (address)',
     'function getTokenCount() view returns (uint256)',
     'function allTokens(uint256) view returns (address)',
-    'function feeCollector() view returns (address)'
+    'function launches(address) view returns (address creator, address pool, uint256 positionId)',
+    'function collectFees(address)'
   ];
   var TOKEN_ABI = [
     'function name() view returns (string)',
     'function symbol() view returns (string)',
     'function balanceOf(address) view returns (uint256)',
-    'function reserveBalance() view returns (uint256)',
-    'function creator() view returns (address)',
-    'function feeCollector() view returns (address)',
-    'function creatorFees() view returns (uint256)',
-    'function platformFees() view returns (uint256)',
-    'function buy(uint256) payable',
-    'function sell(uint256,uint256)',
-    'function withdrawCreatorFees()',
-    'function withdrawPlatformFees()'
+    'function allowance(address,address) view returns (uint256)',
+    'function approve(address,uint256) returns (bool)'
   ];
+  var ROUTER_ABI = [
+    'function exactInputSingle((address tokenIn,address tokenOut,uint24 fee,address recipient,uint256 amountIn,uint256 amountOutMinimum,uint160 sqrtPriceLimitX96)) payable returns (uint256)',
+    'function unwrapWETH9(uint256,address) payable',
+    'function multicall(bytes[]) payable returns (bytes[])'
+  ];
+  var QUOTER_ABI = ['function quoteExactInputSingle((address tokenIn,address tokenOut,uint256 amountIn,uint24 fee,uint160 sqrtPriceLimitX96)) returns (uint256 amountOut, uint160, uint32, uint256)'];
+  var NPM_ABI = ['function collect((uint256 tokenId,address recipient,uint128 amount0Max,uint128 amount1Max)) payable returns (uint256 amount0, uint256 amount1)'];
 
   var reader = new ethers.providers.StaticJsonRpcProvider('https://sepolia.base.org', CHAIN_ID);
   var factory = new ethers.Contract(FACTORY, FACTORY_ABI, reader);
-  var E18 = ethers.constants.WeiPerEther;
-  var account = null, info = null, busy = false, loadSeq = 0;
+  var quoter = new ethers.Contract(QUOTER, QUOTER_ABI, reader);
+  var npm = new ethers.Contract(NPM, NPM_ABI, reader);
+  var weth = new ethers.Contract(WETH, TOKEN_ABI, reader);
+  var MAX128 = ethers.BigNumber.from(2).pow(128).sub(1);
+  var account = null, info = null, busy = false, loadSeq = 0, quoteSeq = 0, quoteTimer = null;
 
   function fmt(wei) {
     var s = ethers.utils.formatEther(wei), p = s.split('.');
@@ -202,14 +212,10 @@ function L(id, en) { return LANG === 'en' ? en : id; }
   }
   function same(a, b) { return !!a && !!b && a.toLowerCase() === b.toLowerCase(); }
 
-  // Perkiraan hasil, rumus sama dengan kontrak
-  function estBuy(value) {
-    var a = value.sub(value.div(100));
-    return info.pool.mul(a).div(E18.add(info.reserve).add(a));
-  }
-  function estSell(x) {
-    var gross = E18.add(info.reserve).mul(x).div(info.pool.add(x));
-    return gross.sub(gross.div(100));
+  // Perkiraan hasil ditanyakan langsung ke Uniswap
+  async function quote(tokenIn, tokenOut, amount) {
+    var r = await quoter.callStatic.quoteExactInputSingle({ tokenIn: tokenIn, tokenOut: tokenOut, amountIn: amount, fee: POOL_FEE, sqrtPriceLimitX96: 0 });
+    return r.amountOut;
   }
 
   function buttons() {
@@ -217,19 +223,28 @@ function L(id, en) { return LANG === 'en' ? en : id; }
     $('create').disabled = !on;
     $('buy').disabled = !(on && info);
     $('sell').disabled = !(on && info);
-    $('wc').disabled = $('wp').disabled = !on;
+    $('collect').disabled = !(on && info && info.hasFees);
   }
 
   function estimates() {
-    var b = info && parse($('buyAmt').value), s = info && parse($('sellAmt').value);
-    $('buyEst').textContent = b ? L('Perkiraan dapat: ', 'You get about: ') + fmt(estBuy(b)) + ' ' + info.symbol : '';
-    $('sellEst').textContent = s ? L('Perkiraan dapat: ', 'You get about: ') + fmt(estSell(s)) + ' ETH' : '';
+    var seq = ++quoteSeq;
+    clearTimeout(quoteTimer);
+    $('buyEst').textContent = $('sellEst').textContent = '';
+    quoteTimer = setTimeout(function () {
+      if (!info) return;
+      var b = parse($('buyAmt').value), s = parse($('sellAmt').value);
+      if (b) quote(WETH, info.address, b).then(function (out) {
+        if (seq === quoteSeq) $('buyEst').textContent = L('Perkiraan dapat: ', 'You get about: ') + fmt(out) + ' ' + info.symbol;
+      }).catch(function () {});
+      if (s) quote(info.address, WETH, s).then(function (out) {
+        if (seq === quoteSeq) $('sellEst').textContent = L('Perkiraan dapat: ', 'You get about: ') + fmt(out) + ' ETH';
+      }).catch(function () {});
+    }, 300);
   }
 
   function clearToken() {
     info = null;
-    ['addr', 'mybal', 'reserve', 'cfee', 'pfee'].forEach(function (i) { $(i).textContent = '-'; });
-    $('wc').hidden = $('wp').hidden = true;
+    ['addr', 'mybal', 'reserve', 'feeEth', 'feeTok'].forEach(function (i) { $(i).textContent = '-'; });
     estimates(); buttons();
   }
 
@@ -243,19 +258,21 @@ function L(id, en) { return LANG === 'en' ? en : id; }
     var address = $('tokens').value, seq = ++loadSeq;
     if (!address) { clearToken(); return; }
     var t = new ethers.Contract(address, TOKEN_ABI, reader);
+    var launch = await factory.launches(address);
     var r = await Promise.all([
-      t.symbol(), t.reserveBalance(), t.balanceOf(address), t.creator(), t.feeCollector(),
-      t.creatorFees(), t.platformFees(), account ? t.balanceOf(account) : ethers.constants.Zero
+      t.symbol(), weth.balanceOf(launch.pool), account ? t.balanceOf(account) : ethers.constants.Zero,
+      // Simulasi baca saja: berapa fee yang menunggu untuk token ini
+      npm.callStatic.collect({ tokenId: launch.positionId, recipient: FACTORY, amount0Max: MAX128, amount1Max: MAX128 }, { from: FACTORY })
     ]);
     if (seq !== loadSeq) return;
-    info = { address: address, symbol: r[0], reserve: r[1], pool: r[2], mine: r[7] };
+    var tokenFirst = ethers.BigNumber.from(address).lt(ethers.BigNumber.from(WETH));
+    var feeEth = tokenFirst ? r[3].amount1 : r[3].amount0, feeTok = tokenFirst ? r[3].amount0 : r[3].amount1;
+    info = { address: address, symbol: r[0], mine: r[2], hasFees: feeEth.gt(0) || feeTok.gt(0) };
     $('addr').textContent = address;
-    $('mybal').textContent = account ? fmt(r[7]) + ' ' + r[0] : '-';
+    $('mybal').textContent = account ? fmt(r[2]) + ' ' + r[0] : '-';
     $('reserve').textContent = fmt(r[1]) + ' ETH';
-    $('cfee').textContent = fmt(r[5]) + ' ETH';
-    $('pfee').textContent = fmt(r[6]) + ' ETH';
-    $('wc').hidden = !(same(account, r[3]) && r[5].gt(0));
-    $('wp').hidden = !(same(account, r[4]) && r[6].gt(0));
+    $('feeEth').textContent = fmt(feeEth) + ' ETH';
+    $('feeTok').textContent = fmt(feeTok) + ' ' + r[0];
     estimates(); buttons();
   }
 
@@ -325,17 +342,21 @@ function L(id, en) { return LANG === 'en' ? en : id; }
   $('create').onclick = function () {
     var n = $('name').value.trim(), s = $('symbol').value.trim();
     if (!n || !s) return say(L('Isi nama dan simbol dulu.', 'Enter a name and symbol first.'));
+    var salt = ethers.utils.hexlify(ethers.utils.randomBytes(32));
     send(L('Buat token', 'Create token'), function (signer) {
-      return factory.connect(signer).createToken(n, s, { gasLimit: 2000000 });
+      return factory.connect(signer).createToken(n, s, salt, { gasLimit: 7500000 });
     }, true);
   };
 
   $('buy').onclick = function () {
     var v = parse($('buyAmt').value);
     if (!v) return say(L('Isi jumlah ETH, mis. 0.0001', 'Enter an ETH amount, e.g. 0.0001'));
-    var address = info.address, min = estBuy(v).mul(97).div(100);
-    send(L('Beli', 'Buy'), function (signer) {
-      return new ethers.Contract(address, TOKEN_ABI, signer).buy(min, { value: v, gasLimit: 250000 });
+    var address = info.address;
+    send(L('Beli', 'Buy'), async function (signer) {
+      var min = (await quote(WETH, address, v)).mul(97).div(100);
+      return new ethers.Contract(ROUTER, ROUTER_ABI, signer).exactInputSingle(
+        { tokenIn: WETH, tokenOut: address, fee: POOL_FEE, recipient: account, amountIn: v, amountOutMinimum: min, sqrtPriceLimitX96: 0 },
+        { value: v, gasLimit: 350000 });
     });
   };
 
@@ -343,21 +364,33 @@ function L(id, en) { return LANG === 'en' ? en : id; }
     var x = parse($('sellAmt').value);
     if (!x) return say(L('Isi jumlah token yang mau dijual.', 'Enter the amount of tokens to sell.'));
     if (x.gt(info.mine)) return say(L('Token sobat tidak cukup.', 'You do not have enough tokens.'));
-    if (estSell(x).isZero()) return say(L('Jumlahnya terlalu kecil.', 'The amount is too small.'));
-    var address = info.address, min = estSell(x).mul(97).div(100);
-    send(L('Jual', 'Sell'), function (signer) {
-      return new ethers.Contract(address, TOKEN_ABI, signer).sell(x, min, { gasLimit: 250000 });
+    var address = info.address;
+    send(L('Jual', 'Sell'), async function (signer) {
+      var token = new ethers.Contract(address, TOKEN_ABI, signer);
+      // Izin hanya sebesar jumlah yang dijual
+      var allowed = await new ethers.Contract(address, TOKEN_ABI, reader).allowance(account, ROUTER);
+      if (allowed.lt(x)) {
+        say(L('Langkah 1 dari 2: setujui izin jual di MetaMask...', 'Step 1 of 2: approve the sale in MetaMask...'));
+        await (await token.approve(ROUTER, x, { gasLimit: 100000 })).wait();
+        await new Promise(function (ok) { setTimeout(ok, 3000); });
+        say(L('Langkah 2 dari 2: konfirmasi jual di MetaMask...', 'Step 2 of 2: confirm the sale in MetaMask...'));
+      }
+      var out = await quote(address, WETH, x), min = out.mul(97).div(100);
+      if (min.isZero()) throw new Error(L('Jumlahnya terlalu kecil.', 'The amount is too small.'));
+      var router = new ethers.Contract(ROUTER, ROUTER_ABI, signer);
+      return router.multicall([
+        router.interface.encodeFunctionData('exactInputSingle', [{ tokenIn: address, tokenOut: WETH, fee: POOL_FEE, recipient: ROUTER_SELF, amountIn: x, amountOutMinimum: min, sqrtPriceLimitX96: 0 }]),
+        router.interface.encodeFunctionData('unwrapWETH9', [min, account])
+      ], { gasLimit: 400000 });
     });
   };
 
-  function withdraw(method, label) {
+  $('collect').onclick = function () {
     var address = info.address;
-    send(label, function (signer) {
-      return new ethers.Contract(address, TOKEN_ABI, signer)[method]({ gasLimit: 100000 });
+    send(L('Bagikan fee', 'Pay out fees'), function (signer) {
+      return factory.connect(signer).collectFees(address, { gasLimit: 500000 });
     });
-  }
-  $('wc').onclick = function () { withdraw('withdrawCreatorFees', L('Tarik fee pembuat', 'Claim creator fees')); };
-  $('wp').onclick = function () { withdraw('withdrawPlatformFees', L('Tarik fee platform', 'Claim platform fees')); };
+  };
 
   $('max').onclick = function () {
     if (info && account) { $('sellAmt').value = ethers.utils.formatEther(info.mine); estimates(); }

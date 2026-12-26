@@ -69,8 +69,8 @@
     <h2>Cara kerja</h2>
     <div class="grid">
       <div class="card"><div class="num">1</div><h3>Buat</h3><p>Isi nama dan simbol. ClawInk tidak memungut biaya pembuatan, hanya ada biaya gas jaringan.</p></div>
-      <div class="card"><div class="num">2</div><h3>Beli dan jual</h3><p>Harga mengikuti kurva: naik saat dibeli, turun saat dijual.</p></div>
-      <div class="card"><div class="num">3</div><h3>Tarik fee</h3><p>Pembuat token menarik bagiannya sendiri, langsung dari kontrak ke dompetnya.</p></div>
+      <div class="card"><div class="num">2</div><h3>Beli dan jual</h3><p>Token langsung ada di Uniswap. Harga naik saat dibeli, turun saat dijual.</p></div>
+      <div class="card"><div class="num">3</div><h3>Dapat fee</h3><p>Fee dibagikan dari kontrak langsung ke dompet pembuat token dan platform.</p></div>
     </div>
   </section>
 
@@ -116,9 +116,9 @@ function L(id, en) { return LANG === 'en' ? en : id; }
  "Buat": "Create",
  "Isi nama dan simbol. ClawInk tidak memungut biaya pembuatan, hanya ada biaya gas jaringan.": "Enter a name and symbol. ClawInk charges no creation fee, you only pay network gas.",
  "Beli dan jual": "Buy and sell",
- "Harga mengikuti kurva: naik saat dibeli, turun saat dijual.": "The price follows a curve: up when bought, down when sold.",
- "Tarik fee": "Claim fees",
- "Pembuat token menarik bagiannya sendiri, langsung dari kontrak ke dompetnya.": "Creators claim their own share, straight from the contract to their wallet.",
+ "Token langsung ada di Uniswap. Harga naik saat dibeli, turun saat dijual.": "Your token is on Uniswap right away. The price goes up when bought, down when sold.",
+ "Dapat fee": "Earn fees",
+ "Fee dibagikan dari kontrak langsung ke dompet pembuat token dan platform.": "Fees are paid from the contract straight to the creator's and the platform's wallets.",
  "Token terbaru": "Latest tokens",
  "Memuat...": "Loading...",
  "Fee yang jelas": "Clear fees",
@@ -151,7 +151,7 @@ function L(id, en) { return LANG === 'en' ? en : id; }
 <script>
 (async function () {
   var count = document.getElementById('count'), list = document.getElementById('list');
-  var FACTORY = '0x63c32f022F1622777106f23cC281a214ECb1e56d';
+  var FACTORY = '0xC5C0f4cC2e7087eA371B5547b9229F68e7f05E42';
   function el(tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -171,17 +171,16 @@ function L(id, en) { return LANG === 'en' ? en : id; }
       var address = await factory.allTokens(i);
       var t = new ethers.Contract(address, [
         'function name() view returns (string)',
-        'function symbol() view returns (string)',
-        'function reserveBalance() view returns (uint256)'
+        'function symbol() view returns (string)'
       ], reader);
-      var r = await Promise.all([t.name(), t.symbol(), t.reserveBalance()]);
+      var r = await Promise.all([t.name(), t.symbol()]);
       var card = el('div', 'card token');
       var avatar = el('div', 'avatar', (Array.from(r[1])[0] || '?').toUpperCase());
       avatar.style.background = colors[i % colors.length];
       var info = el('div');
       info.appendChild(el('strong', '', r[0] + ' (' + r[1] + ')'));
       info.appendChild(el('p', '', address.slice(0, 6) + '...' + address.slice(-4)));
-      info.appendChild(el('p', '', Number(ethers.utils.formatEther(r[2])).toFixed(6) + L(' ETH di kurva', ' ETH in curve')));
+      info.appendChild(el('p', '', L('Di Uniswap v3', 'On Uniswap v3')));
       card.appendChild(avatar);
       card.appendChild(info);
       list.appendChild(card);
