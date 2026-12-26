@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClawInk - Bikin tokenmu</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:#0f1115;color:#e8eaf0;font:16px/1.55 system-ui,sans-serif}
+  .wrap{max-width:900px;margin:0 auto;padding:0 18px}
+  nav.wrap{display:flex;align-items:center;justify-content:space-between;padding-top:16px;padding-bottom:16px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
+  .btn{display:inline-block;background:#f4713c;color:#14100e;font-weight:700;text-decoration:none;border-radius:12px;padding:13px 24px}
+  .btn.ghost{background:transparent;color:#e8eaf0;border:1px solid #3a4050}
+  .btn.small{padding:8px 16px;font-size:14px}
+  .hero{text-align:center;padding:44px 0 52px;background:radial-gradient(ellipse at top,rgba(244,113,60,.22),transparent 65%)}
+  .badge{display:inline-block;border:1px solid #8a6d1d;background:#3a2f10;border-radius:999px;padding:4px 14px;font-size:13px}
+  h1{font-size:clamp(34px,9vw,58px);line-height:1.12;margin:18px 0 14px;letter-spacing:-.02em}
+  h1 span{color:#f4713c}
+  .hero p{color:#aab1be;max-width:460px;margin:0 auto 26px}
+  .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  section{padding-top:34px}
+  h2{font-size:22px;margin-bottom:14px}
+  .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+  .card{background:#181b22;border:1px solid #272b35;border-radius:14px;padding:16px}
+  .num{width:34px;height:34px;border-radius:10px;background:#f4713c;color:#14100e;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+  .card p,.muted{color:#9aa1ad;font-size:14px}
+  .token{display:flex;gap:12px;align-items:center}
+  .avatar{flex:none;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#14100e}
+  .token div:last-child{min-width:0;overflow-wrap:anywhere}
+  .fee{font-size:40px;font-weight:800;color:#f4713c}
+  footer.wrap{padding:36px 18px;color:#7d8491;font-size:13px;text-align:center}
+  #lang{width:auto;margin:0;background:transparent;color:#e8eaf0;border:1px solid #3a4050;border-radius:10px;padding:7px 12px;font:700 14px system-ui,sans-serif}
+</style>
+</head>
+<body>
+<nav class="wrap">
+  <div class="logo">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+      <rect width="34" height="34" rx="10" fill="#f4713c"/>
+      <path d="M10 8 L8 25 M17 7 L15 27 M24 9 L22 24" stroke="#14100e" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+    </svg>
+    ClawInk
+  </div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <button id="lang" type="button">EN</button>
+    <a class="btn small" href="testnet.html">Mulai</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="badge">Mode latihan · Base Sepolia</span>
+    <h1>Bikin tokenmu,<br><span>dapat bagianmu</span></h1>
+    <p>Buat token dalam hitungan menit. Setiap kali token itu dibeli atau dijual, pembuatnya ikut mendapat fee.</p>
+    <div class="cta">
+      <a class="btn" href="testnet.html">Mulai</a>
+      <a class="btn ghost" href="#cara">Cara kerja</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="cara">
+    <h2>Cara kerja</h2>
+    <div class="grid">
+      <div class="card"><div class="num">1</div><h3>Buat</h3><p>Isi nama dan simbol. ClawInk tidak memungut biaya pembuatan, hanya ada biaya gas jaringan.</p></div>
+      <div class="card"><div class="num">2</div><h3>Beli dan jual</h3><p>Harga mengikuti kurva: naik saat dibeli, turun saat dijual.</p></div>
+      <div class="card"><div class="num">3</div><h3>Tarik fee</h3><p>Pembuat token menarik bagiannya sendiri, langsung dari kontrak ke dompetnya.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Token terbaru</h2>
+    <p class="muted" id="count">Memuat...</p>
+    <div class="grid" id="list" style="margin-top:10px"></div>
+  </section>
+
+  <section>
+    <h2>Fee yang jelas</h2>
+    <div class="grid">
+      <div class="card"><div class="fee">1%</div><p>dari setiap transaksi beli atau jual.</p></div>
+      <div class="card"><div class="fee">0,5%</div><p>untuk pembuat token.</p></div>
+      <div class="card"><div class="fee">0,5%</div><p>untuk platform ClawInk.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <h3>Sebelum mencoba</h3>
+      <p>Ini versi latihan dengan uang tes. Kontrak belum diaudit. Siapa pun bisa membuat token dengan nama apa saja, jadi nama yang mirip merek atau orang terkenal tidak berarti resmi. Harga token bisa turun tajam. Jangan pernah membagikan 12 kata pemulihan atau private key.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">ClawInk · percobaan di testnet</footer>
+
+<script>
+var LANG = (function () {
+  try { var s = localStorage.getItem('lang'); if (s) return s; } catch (e) {}
+  return /^(id|ms)/i.test(navigator.language || '') ? 'id' : 'en';
+})();
+function L(id, en) { return LANG === 'en' ? en : id; }
+(function () {
+  var D = {
+ "Mulai": "Start",
+ "Mode latihan · Base Sepolia": "Practice mode · Base Sepolia",
+ "Bikin tokenmu,": "Launch your token,",
+ "dapat bagianmu": "earn your share",
+ "Buat token dalam hitungan menit. Setiap kali token itu dibeli atau dijual, pembuatnya ikut mendapat fee.": "Create a token in minutes. Every time it is bought or sold, its creator earns a fee.",
+ "Cara kerja": "How it works",
+ "Buat": "Create",
+ "Isi nama dan simbol. ClawInk tidak memungut biaya pembuatan, hanya ada biaya gas jaringan.": "Enter a name and symbol. ClawInk charges no creation fee, you only pay network gas.",
+ "Beli dan jual": "Buy and sell",
+ "Harga mengikuti kurva: naik saat dibeli, turun saat dijual.": "The price follows a curve: up when bought, down when sold.",
+ "Tarik fee": "Claim fees",
+ "Pembuat token menarik bagiannya sendiri, langsung dari kontrak ke dompetnya.": "Creators claim their own share, straight from the contract to their wallet.",
+ "Token terbaru": "Latest tokens",
+ "Memuat...": "Loading...",
+ "Fee yang jelas": "Clear fees",
+ "dari setiap transaksi beli atau jual.": "of every buy or sell.",
+ "0,5%": "0.5%",
+ "untuk pembuat token.": "to the token creator.",
+ "untuk platform ClawInk.": "to the ClawInk platform.",
+ "Sebelum mencoba": "Before you try",
+ "Ini versi latihan dengan uang tes. Kontrak belum diaudit. Siapa pun bisa membuat token dengan nama apa saja, jadi nama yang mirip merek atau orang terkenal tidak berarti resmi. Harga token bisa turun tajam. Jangan pernah membagikan 12 kata pemulihan atau private key.": "This is a practice version using test money. The contract has not been audited. Anyone can create a token with any name, so a name resembling a brand or a famous person does not make it official. Token prices can drop sharply. Never share your recovery phrase or private key.",
+ "ClawInk · percobaan di testnet": "ClawInk · testnet experiment"
+};
+  document.documentElement.lang = LANG;
+  if (LANG === 'en') {
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), node;
+    while ((node = w.nextNode())) {
+      var k = node.nodeValue.replace(/\s+/g, ' ').trim();
+      if (D[k]) node.nodeValue = node.nodeValue.replace(node.nodeValue.trim(), D[k]);
+    }
+    document.querySelectorAll('input[placeholder]').forEach(function (i) { if (D[i.placeholder]) i.placeholder = D[i.placeholder]; });
+  }
+  var b = document.getElementById('lang');
+  b.textContent = LANG === 'en' ? 'ID' : 'EN';
+  b.onclick = function () {
+    try { localStorage.setItem('lang', LANG === 'en' ? 'id' : 'en'); } catch (e) { return; }
+    location.reload();
+  };
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
+<script>
+(async function () {
+  var count = document.getElementById('count'), list = document.getElementById('list');
+  var FACTORY = '0x63c32f022F1622777106f23cC281a214ECb1e56d';
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  try {
+    var reader = new ethers.providers.StaticJsonRpcProvider('https://sepolia.base.org', 84532);
+    var factory = new ethers.Contract(FACTORY, [
+      'function getTokenCount() view returns (uint256)',
+      'function allTokens(uint256) view returns (address)'
+    ], reader);
+    var n = (await factory.getTokenCount()).toNumber();
+    count.textContent = n ? n + L(' token sudah dibuat', ' tokens created') : L('Belum ada token. Jadilah yang pertama.', 'No tokens yet. Be the first.');
+    var colors = ['#f4713c', '#f2b84b', '#6fd3a5', '#7fb2ff', '#c79bff'];
+    for (var i = n - 1; i >= 0 && i >= n - 6; i--) {
+      var address = await factory.allTokens(i);
+      var t = new ethers.Contract(address, [
+        'function name() view returns (string)',
+        'function symbol() view returns (string)',
+        'function reserveBalance() view returns (uint256)'
+      ], reader);
+      var r = await Promise.all([t.name(), t.symbol(), t.reserveBalance()]);
+      var card = el('div', 'card token');
+      var avatar = el('div', 'avatar', (Array.from(r[1])[0] || '?').toUpperCase());
+      avatar.style.background = colors[i % colors.length];
+      var info = el('div');
+      info.appendChild(el('strong', '', r[0] + ' (' + r[1] + ')'));
+      info.appendChild(el('p', '', address.slice(0, 6) + '...' + address.slice(-4)));
+      info.appendChild(el('p', '', Number(ethers.utils.formatEther(r[2])).toFixed(6) + L(' ETH di kurva', ' ETH in curve')));
+      card.appendChild(avatar);
+      card.appendChild(info);
+      list.appendChild(card);
+    }
+  } catch (e) {
+    count.textContent = L('Daftar token belum bisa dimuat. Muat ulang halaman.', 'Could not load tokens. Reload the page.');
+  }
+})();
+</script>
+</body>
+</html>

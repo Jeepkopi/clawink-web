@@ -24,11 +24,17 @@
   dd{margin:0;text-align:right;overflow-wrap:anywhere}
   #status{position:sticky;bottom:8px;background:#222836;border:1px solid #39435a;border-radius:10px;padding:12px;font-size:14px;overflow-wrap:anywhere}
   [hidden]{display:none!important}
+  #lang{width:auto;margin:0;background:transparent;color:#e8eaf0;border:1px solid #3a4050;border-radius:10px;padding:7px 12px;font:700 14px system-ui,sans-serif}
+  .top{display:flex;justify-content:space-between;align-items:center}
+  .top a{color:inherit;text-decoration:none}
 </style>
 </head>
 <body>
 <main>
-  <h1>ClawInk <span class="muted">testnet</span></h1>
+  <div class="top">
+    <h1><a href="home.html">ClawInk</a> <span class="muted">testnet</span></h1>
+    <button id="lang" type="button">EN</button>
+  </div>
   <div class="sub">Buat, beli, dan jual token di Base Sepolia</div>
   <div class="warn">Halaman latihan. Pakai hanya uang tes dan dompet latihan. Kontrak belum diaudit.</div>
 
@@ -88,12 +94,67 @@
   <div id="status">Memuat...</div>
 </main>
 
+<script>
+var LANG = (function () {
+  try { var s = localStorage.getItem('lang'); if (s) return s; } catch (e) {}
+  return /^(id|ms)/i.test(navigator.language || '') ? 'id' : 'en';
+})();
+function L(id, en) { return LANG === 'en' ? en : id; }
+(function () {
+  var D = {
+ "Buat, beli, dan jual token di Base Sepolia": "Create, buy, and sell tokens on Base Sepolia",
+ "Halaman latihan. Pakai hanya uang tes dan dompet latihan. Kontrak belum diaudit.": "Practice page. Use only test money and a practice wallet. The contract has not been audited.",
+ "Sambungkan MetaMask": "Connect MetaMask",
+ "Dompet tidak terdeteksi di browser ini.": "No wallet detected in this browser.",
+ "Buka di aplikasi MetaMask": "Open in the MetaMask app",
+ "Dompet": "Wallet",
+ "belum tersambung": "not connected",
+ "Saldo tes": "Test balance",
+ "Buat token": "Create token",
+ "Nama token, mis. Kopi": "Token name, e.g. Kopi",
+ "Simbol, mis. KOPI": "Symbol, e.g. KOPI",
+ "Pilih token": "Choose token",
+ "Memuat daftar...": "Loading list...",
+ "Alamat": "Address",
+ "Token saya": "My tokens",
+ "ETH di dalam kurva": "ETH in the curve",
+ "Muat ulang data": "Reload data",
+ "Beli": "Buy",
+ "Jumlah ETH, mis. 0.0001": "ETH amount, e.g. 0.0001",
+ "Jual": "Sell",
+ "Jumlah token, mis. 10000": "Token amount, e.g. 10000",
+ "Isi semua token saya": "Use all my tokens",
+ "Fee (0,5% pembuat + 0,5% platform)": "Fees (0.5% creator + 0.5% platform)",
+ "Bagian pembuat": "Creator share",
+ "Bagian platform": "Platform share",
+ "Tarik fee pembuat": "Claim creator fees",
+ "Tarik fee platform": "Claim platform fees",
+ "Tombol tarik muncul hanya untuk dompet yang berhak.": "Claim buttons appear only for the entitled wallet.",
+ "Memuat...": "Loading..."
+};
+  document.documentElement.lang = LANG;
+  if (LANG === 'en') {
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), node;
+    while ((node = w.nextNode())) {
+      var k = node.nodeValue.replace(/\s+/g, ' ').trim();
+      if (D[k]) node.nodeValue = node.nodeValue.replace(node.nodeValue.trim(), D[k]);
+    }
+    document.querySelectorAll('input[placeholder]').forEach(function (i) { if (D[i.placeholder]) i.placeholder = D[i.placeholder]; });
+  }
+  var b = document.getElementById('lang');
+  b.textContent = LANG === 'en' ? 'ID' : 'EN';
+  b.onclick = function () {
+    try { localStorage.setItem('lang', LANG === 'en' ? 'id' : 'en'); } catch (e) { return; }
+    location.reload();
+  };
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var say = function (t) { $('status').textContent = t; };
-  if (!window.ethers) { say('Pustaka ethers gagal dimuat. Cek internet, lalu muat ulang.'); return; }
+  if (!window.ethers) { say(L('Pustaka ethers gagal dimuat. Cek internet, lalu muat ulang.', 'The ethers library failed to load. Check your internet and reload.')); return; }
 
   var FACTORY = '0x63c32f022F1622777106f23cC281a214ECb1e56d';
   var CHAIN_ID = 84532, CHAIN_HEX = '0x14a34';
@@ -156,8 +217,8 @@
 
   function estimates() {
     var b = info && parse($('buyAmt').value), s = info && parse($('sellAmt').value);
-    $('buyEst').textContent = b ? 'Perkiraan dapat: ' + fmt(estBuy(b)) + ' ' + info.symbol : '';
-    $('sellEst').textContent = s ? 'Perkiraan dapat: ' + fmt(estSell(s)) + ' ETH' : '';
+    $('buyEst').textContent = b ? L('Perkiraan dapat: ', 'You get about: ') + fmt(estBuy(b)) + ' ' + info.symbol : '';
+    $('sellEst').textContent = s ? L('Perkiraan dapat: ', 'You get about: ') + fmt(estSell(s)) + ' ETH' : '';
   }
 
   function clearToken() {
@@ -204,14 +265,14 @@
     }
     $('tokens').textContent = '';
     items.forEach(function (it) { $('tokens').add(new Option(it.label, it.a)); });
-    if (!items.length) $('tokens').add(new Option('Belum ada token', ''));
+    if (!items.length) $('tokens').add(new Option(L('Belum ada token', 'No tokens yet'), ''));
     else if (!selectNewest && keep) $('tokens').value = keep;
     await loadToken();
   }
 
   async function refresh(selectNewest) {
     try { await loadList(selectNewest); await loadWallet(); return true; }
-    catch (e) { say('Gagal membaca data. Ketuk "Muat ulang data".'); return false; }
+    catch (e) { say(L('Gagal membaca data. Ketuk "Muat ulang data".', 'Could not read data. Tap "Reload data".')); return false; }
   }
 
   async function ensureChain() {
@@ -228,7 +289,7 @@
       }] });
     }
     id = await window.ethereum.request({ method: 'eth_chainId' });
-    if (parseInt(id, 16) !== CHAIN_ID) throw new Error('Pindahkan jaringan ke Base Sepolia dulu.');
+    if (parseInt(id, 16) !== CHAIN_ID) throw new Error(L('Pindahkan jaringan ke Base Sepolia dulu.', 'Switch the network to Base Sepolia first.'));
   }
 
   async function send(label, work, selectNewest) {
@@ -238,19 +299,19 @@
     try {
       await ensureChain();
       var signer = new ethers.providers.Web3Provider(window.ethereum, 'any').getSigner();
-      if (!same(await signer.getAddress(), account)) throw new Error('Akun dompet berubah. Muat ulang halaman.');
-      say(label + ': cek lalu konfirmasi di MetaMask...');
+      if (!same(await signer.getAddress(), account)) throw new Error(L('Akun dompet berubah. Muat ulang halaman.', 'Wallet account changed. Reload the page.'));
+      say(label + L(': cek lalu konfirmasi di MetaMask...', ': check and confirm in MetaMask...'));
       var tx = await work(signer);
       hash = tx.hash;
-      say(label + ': terkirim, menunggu...');
+      say(label + L(': terkirim, menunggu...', ': sent, waiting...'));
       await tx.wait();
       await new Promise(function (ok) { setTimeout(ok, 3000); });
-      if (await refresh(selectNewest)) say(label + ': berhasil.');
-      else say(label + ': berhasil. Data belum termuat, ketuk "Muat ulang data".');
+      if (await refresh(selectNewest)) say(label + L(': berhasil.', ': success.'));
+      else say(label + L(': berhasil. Data belum termuat, ketuk "Muat ulang data".', ': success. Data not loaded yet, tap "Reload data".'));
     } catch (e) {
-      if (e.code === 4001 || e.code === 'ACTION_REJECTED') say(label + ': dibatalkan.');
-      else if (hash) say(label + ': sudah terkirim tapi hasilnya belum pasti. Jangan diulang dulu, cek riwayat di MetaMask. Hash: ' + hash);
-      else say(label + ': gagal. ' + ((e.data && e.data.message) || e.reason || e.message));
+      if (e.code === 4001 || e.code === 'ACTION_REJECTED') say(label + L(': dibatalkan.', ': cancelled.'));
+      else if (hash) say(label + L(': sudah terkirim tapi hasilnya belum pasti. Jangan diulang dulu, cek riwayat di MetaMask. Hash: ', ': sent, but the result is unconfirmed. Do not repeat yet, check MetaMask history. Hash: ') + hash);
+      else say(label + L(': gagal. ', ': failed. ') + ((e.data && e.data.message) || e.reason || e.message));
     } finally {
       busy = false; buttons();
     }
@@ -258,28 +319,28 @@
 
   $('create').onclick = function () {
     var n = $('name').value.trim(), s = $('symbol').value.trim();
-    if (!n || !s) return say('Isi nama dan simbol dulu.');
-    send('Buat token', function (signer) {
+    if (!n || !s) return say(L('Isi nama dan simbol dulu.', 'Enter a name and symbol first.'));
+    send(L('Buat token', 'Create token'), function (signer) {
       return factory.connect(signer).createToken(n, s, { gasLimit: 2000000 });
     }, true);
   };
 
   $('buy').onclick = function () {
     var v = parse($('buyAmt').value);
-    if (!v) return say('Isi jumlah ETH, mis. 0.0001');
+    if (!v) return say(L('Isi jumlah ETH, mis. 0.0001', 'Enter an ETH amount, e.g. 0.0001'));
     var address = info.address, min = estBuy(v).mul(97).div(100);
-    send('Beli', function (signer) {
+    send(L('Beli', 'Buy'), function (signer) {
       return new ethers.Contract(address, TOKEN_ABI, signer).buy(min, { value: v, gasLimit: 250000 });
     });
   };
 
   $('sell').onclick = function () {
     var x = parse($('sellAmt').value);
-    if (!x) return say('Isi jumlah token yang mau dijual.');
-    if (x.gt(info.mine)) return say('Token sobat tidak cukup.');
-    if (estSell(x).isZero()) return say('Jumlahnya terlalu kecil.');
+    if (!x) return say(L('Isi jumlah token yang mau dijual.', 'Enter the amount of tokens to sell.'));
+    if (x.gt(info.mine)) return say(L('Token sobat tidak cukup.', 'You do not have enough tokens.'));
+    if (estSell(x).isZero()) return say(L('Jumlahnya terlalu kecil.', 'The amount is too small.'));
     var address = info.address, min = estSell(x).mul(97).div(100);
-    send('Jual', function (signer) {
+    send(L('Jual', 'Sell'), function (signer) {
       return new ethers.Contract(address, TOKEN_ABI, signer).sell(x, min, { gasLimit: 250000 });
     });
   };
@@ -290,8 +351,8 @@
       return new ethers.Contract(address, TOKEN_ABI, signer)[method]({ gasLimit: 100000 });
     });
   }
-  $('wc').onclick = function () { withdraw('withdrawCreatorFees', 'Tarik fee pembuat'); };
-  $('wp').onclick = function () { withdraw('withdrawPlatformFees', 'Tarik fee platform'); };
+  $('wc').onclick = function () { withdraw('withdrawCreatorFees', L('Tarik fee pembuat', 'Claim creator fees')); };
+  $('wp').onclick = function () { withdraw('withdrawPlatformFees', L('Tarik fee platform', 'Claim platform fees')); };
 
   $('max').onclick = function () {
     if (info && account) { $('sellAmt').value = ethers.utils.formatEther(info.mine); estimates(); }
@@ -299,11 +360,11 @@
   $('buyAmt').oninput = $('sellAmt').oninput = estimates;
   $('tokens').onchange = function () {
     clearToken();
-    loadToken().catch(function () { say('Gagal membaca token. Ketuk "Muat ulang data".'); });
+    loadToken().catch(function () { say(L('Gagal membaca token. Ketuk "Muat ulang data".', 'Could not read the token. Tap "Reload data".')); });
   };
   $('reload').onclick = async function () {
-    say('Memuat...');
-    if (await refresh()) say('Data sudah diperbarui.');
+    say(L('Memuat...', 'Loading...'));
+    if (await refresh()) say(L('Data sudah diperbarui.', 'Data updated.'));
   };
 
   $('connect').onclick = async function () {
@@ -311,11 +372,11 @@
       var list = await window.ethereum.request({ method: 'eth_requestAccounts' });
       account = list[0];
       await ensureChain();
-      $('connect').textContent = 'Tersambung';
+      $('connect').textContent = L('Tersambung', 'Connected');
       buttons();
-      if (await refresh()) say('Dompet tersambung.');
+      if (await refresh()) say(L('Dompet tersambung.', 'Wallet connected.'));
     } catch (e) {
-      say('Belum tersambung. ' + (e.message || ''));
+      say(L('Belum tersambung. ', 'Not connected. ') + (e.message || ''));
     }
   };
 
@@ -326,12 +387,12 @@
   } else if (window.ethereum.on) {
     window.ethereum.on('accountsChanged', function (a) {
       account = a[0] || null;
-      if (!account) { $('account').textContent = 'belum tersambung'; $('ethbal').textContent = '-'; $('connect').textContent = 'Sambungkan MetaMask'; }
+      if (!account) { $('account').textContent = L('belum tersambung', 'not connected'); $('ethbal').textContent = '-'; $('connect').textContent = L('Sambungkan MetaMask', 'Connect MetaMask'); }
       clearToken(); refresh();
     });
   }
 
-  refresh().then(function (ok) { if (ok) say('Siap.'); });
+  refresh().then(function (ok) { if (ok) say(L('Siap.', 'Ready.')); });
 })();
 </script>
 </body>
