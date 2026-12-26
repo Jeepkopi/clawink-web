@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClawInk Testnet</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#0f1115;color:#e8eaf0;font:16px/1.45 system-ui,sans-serif;padding:16px}
+  main{max-width:520px;margin:0 auto}
+  h1{font-size:22px;margin:4px 0}
+  h2{font-size:16px;margin:0 0 10px}
+  .sub,.muted{color:#9aa1ad;font-size:14px}
+  .warn{background:#3a2f10;border:1px solid #8a6d1d;border-radius:10px;padding:10px;font-size:14px;margin:12px 0}
+  section{background:#181b22;border:1px solid #272b35;border-radius:12px;padding:14px;margin:12px 0}
+  input,select,button{width:100%;font:inherit;border-radius:10px;padding:12px;margin:6px 0}
+  input,select{background:#0f1115;color:inherit;border:1px solid #333846}
+  button{background:#f4713c;color:#14100e;border:0;font-weight:700}
+  button.alt{background:#2a2f3b;color:#e8eaf0}
+  button:disabled{opacity:.45}
+  a{color:#7fb2ff}
+  dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:8px 0;font-size:14px}
+  dt{color:#9aa1ad}
+  dd{margin:0;text-align:right;overflow-wrap:anywhere}
+  #status{position:sticky;bottom:8px;background:#222836;border:1px solid #39435a;border-radius:10px;padding:12px;font-size:14px;overflow-wrap:anywhere}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>ClawInk <span class="muted">testnet</span></h1>
+  <div class="sub">Buat, beli, dan jual token di Base Sepolia</div>
+  <div class="warn">Halaman latihan. Pakai hanya uang tes dan dompet latihan. Kontrak belum diaudit.</div>
+
+  <section>
+    <button id="connect">Sambungkan MetaMask</button>
+    <div id="nowallet" class="muted" hidden>Dompet tidak terdeteksi di browser ini. <a id="deeplink" href="#">Buka di aplikasi MetaMask</a></div>
+    <dl>
+      <dt>Dompet</dt><dd id="account">belum tersambung</dd>
+      <dt>Saldo tes</dt><dd id="ethbal">-</dd>
+    </dl>
+  </section>
+
+  <section>
+    <h2>Buat token</h2>
+    <input id="name" placeholder="Nama token, mis. Kopi" maxlength="32">
+    <input id="symbol" placeholder="Simbol, mis. KOPI" maxlength="10">
+    <button id="create" class="act" disabled>Buat token</button>
+  </section>
+
+  <section>
+    <h2>Pilih token</h2>
+    <select id="tokens"><option value="">Memuat daftar...</option></select>
+    <dl>
+      <dt>Alamat</dt><dd id="addr">-</dd>
+      <dt>Token saya</dt><dd id="mybal">-</dd>
+      <dt>ETH di dalam kurva</dt><dd id="reserve">-</dd>
+    </dl>
+    <button id="reload" class="alt">Muat ulang data</button>
+  </section>
+
+  <section>
+    <h2>Beli</h2>
+    <input id="buyAmt" inputmode="decimal" placeholder="Jumlah ETH, mis. 0.0001">
+    <div id="buyEst" class="muted"></div>
+    <button id="buy" class="act" disabled>Beli</button>
+  </section>
+
+  <section>
+    <h2>Jual</h2>
+    <input id="sellAmt" inputmode="decimal" placeholder="Jumlah token, mis. 10000">
+    <button id="max" class="alt">Isi semua token saya</button>
+    <div id="sellEst" class="muted"></div>
+    <button id="sell" class="act" disabled>Jual</button>
+  </section>
+
+  <section>
+    <h2>Fee (0,5% pembuat + 0,5% platform)</h2>
+    <dl>
+      <dt>Bagian pembuat</dt><dd id="cfee">-</dd>
+      <dt>Bagian platform</dt><dd id="pfee">-</dd>
+    </dl>
+    <button id="wc" class="alt" hidden>Tarik fee pembuat</button>
+    <button id="wp" class="alt" hidden>Tarik fee platform</button>
+    <div class="muted">Tombol tarik muncul hanya untuk dompet yang berhak.</div>
+  </section>
+
+  <div id="status">Memuat...</div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var say = function (t) { $('status').textContent = t; };
+  if (!window.ethers) { say('Pustaka ethers gagal dimuat. Cek internet, lalu muat ulang.'); return; }
+
+  var FACTORY = '0x63c32f022F1622777106f23cC281a214ECb1e56d';
+  var CHAIN_ID = 84532, CHAIN_HEX = '0x14a34';
+  var FACTORY_ABI = [
+    'function createToken(string,string) returns (address)',
+    'function getTokenCount() view returns (uint256)',
+    'function allTokens(uint256) view returns (address)',
+    'function feeCollector() view returns (address)'
+  ];
+  var TOKEN_ABI = [
+    'function name() view returns (string)',
+    'function symbol() view returns (string)',
+    'function balanceOf(address) view returns (uint256)',
+    'function reserveBalance() view returns (uint256)',
+    'function creator() view returns (address)',
+    'function feeCollector() view returns (address)',
+    'function creatorFees() view returns (uint256)',
+    'function platformFees() view returns (uint256)',
+    'function buy(uint256) payable',
+    'function sell(uint256,uint256)',
+    'function withdrawCreatorFees()',
+    'function withdrawPlatformFees()'
+  ];
+
+  var reader = new ethers.providers.StaticJsonRpcProvider('https://sepolia.base.org', CHAIN_ID);
+  var factory = new ethers.Contract(FACTORY, FACTORY_ABI, reader);
+  var E18 = ethers.constants.WeiPerEther;
+  var account = null, info = null, busy = false, loadSeq = 0;
+
+  function fmt(wei) {
+    var s = ethers.utils.formatEther(wei), p = s.split('.');
+    var frac = (p[1] || '').slice(0, 10).replace(/0+$/, '');
+    return p[0] + (frac ? '.' + frac : '');
+  }
+  function parse(text) {
+    var t = String(text).trim().replace(',', '.');
+    if (!/^\d+(\.\d{1,18})?$/.test(t)) return null;
+    var v = ethers.utils.parseEther(t);
+    return v.gt(0) ? v : null;
+  }
+  function same(a, b) { return !!a && !!b && a.toLowerCase() === b.toLowerCase(); }
+
+  // Perkiraan hasil, rumus sama dengan kontrak
+  function estBuy(value) {
+    var a = value.sub(value.div(100));
+    return info.pool.mul(a).div(E18.add(info.reserve).add(a));
+  }
+  function estSell(x) {
+    var gross = E18.add(info.reserve).mul(x).div(info.pool.add(x));
+    return gross.sub(gross.div(100));
+  }
+
+  function buttons() {
+    var on = !!account && !busy;
+    $('create').disabled = !on;
+    $('buy').disabled = !(on && info);
+    $('sell').disabled = !(on && info);
+    $('wc').disabled = $('wp').disabled = !on;
+  }
+
+  function estimates() {
+    var b = info && parse($('buyAmt').value), s = info && parse($('sellAmt').value);
+    $('buyEst').textContent = b ? 'Perkiraan dapat: ' + fmt(estBuy(b)) + ' ' + info.symbol : '';
+    $('sellEst').textContent = s ? 'Perkiraan dapat: ' + fmt(estSell(s)) + ' ETH' : '';
+  }
+
+  function clearToken() {
+    info = null;
+    ['addr', 'mybal', 'reserve', 'cfee', 'pfee'].forEach(function (i) { $(i).textContent = '-'; });
+    $('wc').hidden = $('wp').hidden = true;
+    estimates(); buttons();
+  }
+
+  async function loadWallet() {
+    if (!account) return;
+    $('account').textContent = account.slice(0, 6) + '...' + account.slice(-4);
+    $('ethbal').textContent = fmt(await reader.getBalance(account)) + ' ETH';
+  }
+
+  async function loadToken() {
+    var address = $('tokens').value, seq = ++loadSeq;
+    if (!address) { clearToken(); return; }
+    var t = new ethers.Contract(address, TOKEN_ABI, reader);
+    var r = await Promise.all([
+      t.symbol(), t.reserveBalance(), t.balanceOf(address), t.creator(), t.feeCollector(),
+      t.creatorFees(), t.platformFees(), account ? t.balanceOf(account) : ethers.constants.Zero
+    ]);
+    if (seq !== loadSeq) return;
+    info = { address: address, symbol: r[0], reserve: r[1], pool: r[2], mine: r[7] };
+    $('addr').textContent = address;
+    $('mybal').textContent = account ? fmt(r[7]) + ' ' + r[0] : '-';
+    $('reserve').textContent = fmt(r[1]) + ' ETH';
+    $('cfee').textContent = fmt(r[5]) + ' ETH';
+    $('pfee').textContent = fmt(r[6]) + ' ETH';
+    $('wc').hidden = !(same(account, r[3]) && r[5].gt(0));
+    $('wp').hidden = !(same(account, r[4]) && r[6].gt(0));
+    estimates(); buttons();
+  }
+
+  async function loadList(selectNewest) {
+    var keep = $('tokens').value;
+    var count = (await factory.getTokenCount()).toNumber();
+    var items = [];
+    for (var i = count - 1; i >= 0 && i >= count - 20; i--) {
+      var a = await factory.allTokens(i);
+      var t = new ethers.Contract(a, TOKEN_ABI, reader);
+      items.push({ a: a, label: (await t.name()) + ' (' + (await t.symbol()) + ')' });
+    }
+    $('tokens').textContent = '';
+    items.forEach(function (it) { $('tokens').add(new Option(it.label, it.a)); });
+    if (!items.length) $('tokens').add(new Option('Belum ada token', ''));
+    else if (!selectNewest && keep) $('tokens').value = keep;
+    await loadToken();
+  }
+
+  async function refresh(selectNewest) {
+    try { await loadList(selectNewest); await loadWallet(); return true; }
+    catch (e) { say('Gagal membaca data. Ketuk "Muat ulang data".'); return false; }
+  }
+
+  async function ensureChain() {
+    var id = await window.ethereum.request({ method: 'eth_chainId' });
+    if (parseInt(id, 16) === CHAIN_ID) return;
+    try {
+      await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: CHAIN_HEX }] });
+    } catch (e) {
+      await window.ethereum.request({ method: 'wallet_addEthereumChain', params: [{
+        chainId: CHAIN_HEX, chainName: 'Base Sepolia',
+        nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
+        rpcUrls: ['https://sepolia.base.org'],
+        blockExplorerUrls: ['https://sepolia.basescan.org']
+      }] });
+    }
+    id = await window.ethereum.request({ method: 'eth_chainId' });
+    if (parseInt(id, 16) !== CHAIN_ID) throw new Error('Pindahkan jaringan ke Base Sepolia dulu.');
+  }
+
+  async function send(label, work, selectNewest) {
+    if (busy) return;
+    busy = true; buttons();
+    var hash = null;
+    try {
+      await ensureChain();
+      var signer = new ethers.providers.Web3Provider(window.ethereum, 'any').getSigner();
+      if (!same(await signer.getAddress(), account)) throw new Error('Akun dompet berubah. Muat ulang halaman.');
+      say(label + ': cek lalu konfirmasi di MetaMask...');
+      var tx = await work(signer);
+      hash = tx.hash;
+      say(label + ': terkirim, menunggu...');
+      await tx.wait();
+      await new Promise(function (ok) { setTimeout(ok, 3000); });
+      if (await refresh(selectNewest)) say(label + ': berhasil.');
+      else say(label + ': berhasil. Data belum termuat, ketuk "Muat ulang data".');
+    } catch (e) {
+      if (e.code === 4001 || e.code === 'ACTION_REJECTED') say(label + ': dibatalkan.');
+      else if (hash) say(label + ': sudah terkirim tapi hasilnya belum pasti. Jangan diulang dulu, cek riwayat di MetaMask. Hash: ' + hash);
+      else say(label + ': gagal. ' + ((e.data && e.data.message) || e.reason || e.message));
+    } finally {
+      busy = false; buttons();
+    }
+  }
+
+  $('create').onclick = function () {
+    var n = $('name').value.trim(), s = $('symbol').value.trim();
+    if (!n || !s) return say('Isi nama dan simbol dulu.');
+    send('Buat token', function (signer) {
+      return factory.connect(signer).createToken(n, s, { gasLimit: 2000000 });
+    }, true);
+  };
+
+  $('buy').onclick = function () {
+    var v = parse($('buyAmt').value);
+    if (!v) return say('Isi jumlah ETH, mis. 0.0001');
+    var address = info.address, min = estBuy(v).mul(97).div(100);
+    send('Beli', function (signer) {
+      return new ethers.Contract(address, TOKEN_ABI, signer).buy(min, { value: v, gasLimit: 250000 });
+    });
+  };
+
+  $('sell').onclick = function () {
+    var x = parse($('sellAmt').value);
+    if (!x) return say('Isi jumlah token yang mau dijual.');
+    if (x.gt(info.mine)) return say('Token sobat tidak cukup.');
+    if (estSell(x).isZero()) return say('Jumlahnya terlalu kecil.');
+    var address = info.address, min = estSell(x).mul(97).div(100);
+    send('Jual', function (signer) {
+      return new ethers.Contract(address, TOKEN_ABI, signer).sell(x, min, { gasLimit: 250000 });
+    });
+  };
+
+  function withdraw(method, label) {
+    var address = info.address;
+    send(label, function (signer) {
+      return new ethers.Contract(address, TOKEN_ABI, signer)[method]({ gasLimit: 100000 });
+    });
+  }
+  $('wc').onclick = function () { withdraw('withdrawCreatorFees', 'Tarik fee pembuat'); };
+  $('wp').onclick = function () { withdraw('withdrawPlatformFees', 'Tarik fee platform'); };
+
+  $('max').onclick = function () {
+    if (info && account) { $('sellAmt').value = ethers.utils.formatEther(info.mine); estimates(); }
+  };
+  $('buyAmt').oninput = $('sellAmt').oninput = estimates;
+  $('tokens').onchange = function () {
+    clearToken();
+    loadToken().catch(function () { say('Gagal membaca token. Ketuk "Muat ulang data".'); });
+  };
+  $('reload').onclick = async function () {
+    say('Memuat...');
+    if (await refresh()) say('Data sudah diperbarui.');
+  };
+
+  $('connect').onclick = async function () {
+    try {
+      var list = await window.ethereum.request({ method: 'eth_requestAccounts' });
+      account = list[0];
+      await ensureChain();
+      $('connect').textContent = 'Tersambung';
+      buttons();
+      if (await refresh()) say('Dompet tersambung.');
+    } catch (e) {
+      say('Belum tersambung. ' + (e.message || ''));
+    }
+  };
+
+  $('deeplink').href = 'https://metamask.app.link/dapp/' + location.host + location.pathname;
+  if (!window.ethereum) {
+    $('connect').hidden = true;
+    $('nowallet').hidden = false;
+  } else if (window.ethereum.on) {
+    window.ethereum.on('accountsChanged', function (a) {
+      account = a[0] || null;
+      if (!account) { $('account').textContent = 'belum tersambung'; $('ethbal').textContent = '-'; $('connect').textContent = 'Sambungkan MetaMask'; }
+      clearToken(); refresh();
+    });
+  }
+
+  refresh().then(function (ok) { if (ok) say('Siap.'); });
+})();
+</script>
+</body>
+</html>
