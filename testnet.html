@@ -98,6 +98,7 @@
   </section>
 
   <div id="status">Memuat...</div>
+  <div class="muted" style="text-align:center">v3</div>
 </main>
 
 <script>
@@ -346,7 +347,19 @@ var NET = NETS[NET_KEY];
         o.gasLimit = est.mul(125).div(100);
       } catch (e) { e.stage = L('hitung gas', 'gas estimate'); throw e; }
     }
-    return contract[method].apply(null, args.concat([o]));
+    if (NET.fixedGas) return contract[method].apply(null, args.concat([o]));
+    // Arbitrum: kirim langsung ke dompet dengan alamat pengirim yang jelas
+    var hex = function (n) { return '0x' + BigInt(n.toString()).toString(16); };
+    var req = { from: account, to: contract.address, data: contract.interface.encodeFunctionData(method, args), gas: hex(o.gasLimit) };
+    if (value) req.value = hex(value);
+    var hash;
+    try { hash = await window.ethereum.request({ method: 'eth_sendTransaction', params: [req] }); }
+    catch (e) { e.stage = L('kirim ke dompet, kode ', 'wallet send, code ') + e.code; throw e; }
+    return { hash: hash, wait: async function () {
+      var r = await reader.waitForTransaction(hash);
+      if (r && r.status === 0) throw new Error(L('Transaksi ditolak kontrak.', 'The contract rejected the transaction.'));
+      return r;
+    } };
   }
 
   async function send(label, work, selectNewest) {
