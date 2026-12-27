@@ -339,7 +339,13 @@ var NET = NETS[NET_KEY];
   async function gas(contract, method, args, fixed, value) {
     var o = value ? { value: value } : {};
     if (NET.fixedGas) o.gasLimit = fixed;
-    else o.gasLimit = (await contract.estimateGas[method].apply(null, args.concat([o]))).mul(125).div(100);
+    else {
+      // Hitung lewat RPC jaringan, bukan lewat dompet
+      try {
+        var est = await contract.connect(reader).estimateGas[method].apply(null, args.concat([Object.assign({ from: account }, o)]));
+        o.gasLimit = est.mul(125).div(100);
+      } catch (e) { e.stage = L('hitung gas', 'gas estimate'); throw e; }
+    }
     return contract[method].apply(null, args.concat([o]));
   }
 
@@ -362,7 +368,7 @@ var NET = NETS[NET_KEY];
     } catch (e) {
       if (e.code === 4001 || e.code === 'ACTION_REJECTED') say(label + L(': dibatalkan.', ': cancelled.'));
       else if (hash) say(label + L(': sudah terkirim tapi hasilnya belum pasti. Jangan diulang dulu, cek riwayat di MetaMask. Hash: ', ': sent, but the result is unconfirmed. Do not repeat yet, check MetaMask history. Hash: ') + hash);
-      else say(label + L(': gagal. ', ': failed. ') + ((e.data && e.data.message) || e.reason || e.message));
+      else say(label + L(': gagal. ', ': failed. ') + (e.stage ? '(' + e.stage + ') ' : '') + ((e.data && e.data.message) || e.reason || e.message));
     } finally {
       busy = false; buttons();
     }
