@@ -98,7 +98,7 @@
   </section>
 
   <div id="status">Memuat...</div>
-  <div class="muted" style="text-align:center">v3</div>
+  <div class="muted" style="text-align:center">v4</div>
 </main>
 
 <script>
@@ -352,6 +352,9 @@ var NET = NETS[NET_KEY];
     var hex = function (n) { return '0x' + BigInt(n.toString()).toString(16); };
     var req = { from: account, to: contract.address, data: contract.interface.encodeFunctionData(method, args), gas: hex(o.gasLimit) };
     if (value) req.value = hex(value);
+    // Harga gas diberi cadangan 50% supaya tidak ditolak saat harga jaringan naik sedikit
+    req.maxFeePerGas = hex((await reader.getGasPrice()).mul(150).div(100));
+    req.maxPriorityFeePerGas = '0x0';
     var hash;
     try { hash = await window.ethereum.request({ method: 'eth_sendTransaction', params: [req] }); }
     catch (e) { e.stage = L('kirim ke dompet, kode ', 'wallet send, code ') + e.code; throw e; }
