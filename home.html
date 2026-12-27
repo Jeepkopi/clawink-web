@@ -30,6 +30,8 @@
   .token{display:flex;gap:12px;align-items:center}
   .avatar{flex:none;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#04140b}
   .token div:last-child{min-width:0;overflow-wrap:anywhere}
+  img.avatar{object-fit:cover}
+  .token a{display:block;font-size:13px;color:#7dffb0}
   .fee{font-size:40px;font-weight:800;color:#22e57f}
   footer.wrap{padding:36px 18px;color:#6f857a;font-size:13px;text-align:center}
   #lang{width:auto;margin:0;background:transparent;color:#eef7f1;border:1px solid #2a4a37;border-radius:10px;padding:7px 12px;font:700 14px system-ui,sans-serif}
@@ -155,11 +157,11 @@ var NETS = {
   base: { name: 'Base Sepolia', id: 84532, hex: '0x14a34', rpc: 'https://sepolia.base.org', scan: 'https://sepolia.basescan.org',
     factory: '0xC5C0f4cC2e7087eA371B5547b9229F68e7f05E42', router: '0x94cC0AaC535CCDB3C01d6787D6413C739ae12bc4',
     quoter: '0xC5290058841028F1614F3A6F0F5816cAd0df5E27', npm: '0x27F971cb582BF9E50F397e4d29a5C7A34f11faA2',
-    weth: '0x4200000000000000000000000000000000000006', fixedGas: true },
+    weth: '0x4200000000000000000000000000000000000006', info: '0xf44cca8db397b4495395b8e910d2534e17f2c394', fixedGas: true },
   arb: { name: 'Arbitrum Sepolia', id: 421614, hex: '0x66eee', rpc: 'https://sepolia-rollup.arbitrum.io/rpc', scan: 'https://sepolia.arbiscan.io',
     factory: '0x320E974FFD3c3BaC3A714004Ac119783E8097FBA', router: '0x101F443B4d1b059569D643917553c771E1b9663E',
     quoter: '0x2779a0CC1c3e0E44D2542EC3e79e3864Ae93Ef0B', npm: '0x6b2937Bde17889EDCf8fbD8dE31C3C2a70Bc4d65',
-    weth: '0x980B62Da83eFf3D4576C647993b0c1D7faf17c73', fixedGas: false }
+    weth: '0x980B62Da83eFf3D4576C647993b0c1D7faf17c73', info: '0xc16a34c9eb0ef1c674116f7d95eccd8de1f5527e', fixedGas: false }
 };
 var NET_KEY = (function () {
   var q = /[?&]chain=(base|arb)/.exec(location.search);
@@ -183,6 +185,36 @@ var NET = NETS[NET_KEY];
 <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
 <script>
 (async function () {
+  var INFO_ABI = [
+    'function getInfo(address) view returns ((string description, string x, string telegram, string website, bytes logo))',
+    'function setInfo(address token, (string description, string x, string telegram, string website, bytes logo) info)'
+  ];
+  var HOSTS = { x: ['x.com', 'twitter.com'], telegram: ['t.me'], website: null };
+  function safeLink(kind, value) {
+    try {
+      var u = new URL(value);
+      if (u.protocol !== 'https:' || u.username || u.password) return null;
+      if (HOSTS[kind] && HOSTS[kind].indexOf(u.hostname.replace(/^www\./, '')) < 0) return null;
+      return u.href;
+    } catch (e) { return null; }
+  }
+  function logoSrc(hex) {
+    if (!/^0xffd8ff([0-9a-f]{2})+$/i.test(hex || '')) return null;
+    var bin = '';
+    for (var i = 2; i < hex.length; i += 2) bin += String.fromCharCode(parseInt(hex.substr(i, 2), 16));
+    return 'data:image/jpeg;base64,' + btoa(bin);
+  }
+  function showLinks(box, data) {
+    box.textContent = '';
+    [['x', 'X'], ['telegram', 'Telegram'], ['website', 'Website']].forEach(function (k) {
+      var href = safeLink(k[0], data[k[0]]);
+      if (!href) return;
+      var a = document.createElement('a');
+      a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer nofollow';
+      a.textContent = k[1] + ': ' + href.replace(/^https:\/\//, '').replace(/\/$/, '');
+      var line = document.createElement('div'); line.appendChild(a); box.appendChild(line);
+    });
+  }
   var count = document.getElementById('count'), list = document.getElementById('list');
   var FACTORY = NET.factory;
   function el(tag, cls, text) {
@@ -206,7 +238,9 @@ var NET = NETS[NET_KEY];
         'function name() view returns (string)',
         'function symbol() view returns (string)'
       ], reader);
-      var r = await Promise.all([t.name(), t.symbol()]);
+      var box = new ethers.Contract(NET.info, INFO_ABI, reader);
+      var r = await Promise.all([t.name(), t.symbol(), box.getInfo(address).catch(function () { return null; })]);
+      var data = r[2], src = data && logoSrc(data.logo);
       var card = el('div', 'card token');
       var avatar = el('div', 'avatar', (Array.from(r[1])[0] || '?').toUpperCase());
       avatar.style.background = colors[i % colors.length];
@@ -214,6 +248,11 @@ var NET = NETS[NET_KEY];
       info.appendChild(el('strong', '', r[0] + ' (' + r[1] + ')'));
       info.appendChild(el('p', '', address.slice(0, 6) + '...' + address.slice(-4)));
       info.appendChild(el('p', '', L('Di Uniswap v3', 'On Uniswap v3')));
+      if (src) { avatar = el('img', 'avatar'); avatar.src = src; avatar.alt = ''; }
+      if (data) {
+        if (data.description) info.appendChild(el('p', '', data.description));
+        var links = el('div'); showLinks(links, data); info.appendChild(links);
+      }
       card.appendChild(avatar);
       card.appendChild(info);
       list.appendChild(card);

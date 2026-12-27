@@ -15,7 +15,11 @@
   .warn{background:#3a2f10;border:1px solid #8a6d1d;border-radius:10px;padding:10px;font-size:14px;margin:12px 0}
   section{background:#0d1410;border:1px solid #1b2e23;border-radius:12px;padding:14px;margin:12px 0}
   input,select,button{width:100%;font:inherit;border-radius:10px;padding:12px;margin:6px 0}
-  input,select{background:#070b09;color:inherit;border:1px solid #25402f}
+  textarea{width:100%;font:inherit;border-radius:10px;padding:12px;margin:6px 0;resize:vertical}
+  .logoimg{width:64px;height:64px;border-radius:14px;display:block;margin:8px 0}
+  .links{font-size:14px;overflow-wrap:anywhere}
+  .desc{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}
+  input,select,textarea{background:#070b09;color:inherit;border:1px solid #25402f}
   button{background:#22e57f;color:#04140b;border:0;font-weight:700}
   button.alt{background:#14261c;color:#eef7f1}
   button:disabled{opacity:.45}
@@ -69,7 +73,24 @@
       <dt>ETH di pasar</dt><dd id="reserve">-</dd>
       <dt>Pasar</dt><dd>Uniswap v3</dd>
     </dl>
+    <img id="logo" class="logoimg" alt="" hidden>
+    <div id="desc" class="desc"></div>
+    <div id="links" class="links"></div>
+    <div id="linkwarn" class="muted" hidden>Info diisi pembuat token dan belum diperiksa. Hati-hati membuka link.</div>
     <button id="reload" class="alt">Muat ulang data</button>
+  </section>
+
+  <section id="infoform" hidden>
+    <h2>Info token (opsional)</h2>
+    <div class="muted">Hanya kamu, pembuat token ini, yang bisa mengisinya. Data tersimpan di blockchain dan bisa dilihat semua orang.</div>
+    <label class="muted" for="file">Logo</label>
+    <input id="file" type="file" accept="image/*">
+    <img id="preview" class="logoimg" alt="" hidden>
+    <textarea id="fdesc" rows="3" maxlength="280" placeholder="Deskripsi singkat"></textarea>
+    <input id="fx" maxlength="100" placeholder="X, mis. @namamu">
+    <input id="ftg" maxlength="100" placeholder="Telegram, mis. @namagrup">
+    <input id="fweb" maxlength="100" placeholder="Website, mis. https://contoh.com">
+    <button id="save" class="act" disabled>Simpan info</button>
   </section>
 
   <section>
@@ -98,7 +119,7 @@
   </section>
 
   <div id="status">Memuat...</div>
-  <div class="muted" style="text-align:center">v4</div>
+  <div class="muted" style="text-align:center">v5</div>
 </main>
 
 <script>
@@ -127,6 +148,14 @@ function L(id, en) { return LANG === 'en' ? en : id; }
  "ETH di pasar": "ETH in the market",
  "Pasar": "Market",
  "Muat ulang data": "Reload data",
+ "Info diisi pembuat token dan belum diperiksa. Hati-hati membuka link.": "This info was added by the token creator and has not been checked. Be careful opening links.",
+ "Info token (opsional)": "Token info (optional)",
+ "Hanya kamu, pembuat token ini, yang bisa mengisinya. Data tersimpan di blockchain dan bisa dilihat semua orang.": "Only you, the creator of this token, can fill this in. It is stored on the blockchain and visible to everyone.",
+ "Deskripsi singkat": "Short description",
+ "X, mis. @namamu": "X, e.g. @yourname",
+ "Telegram, mis. @namagrup": "Telegram, e.g. @groupname",
+ "Website, mis. https://contoh.com": "Website, e.g. https://example.com",
+ "Simpan info": "Save info",
  "Beli": "Buy",
  "Jumlah ETH, mis. 0.0001": "ETH amount, e.g. 0.0001",
  "Jual": "Sell",
@@ -146,7 +175,7 @@ function L(id, en) { return LANG === 'en' ? en : id; }
       var k = node.nodeValue.replace(/\s+/g, ' ').trim();
       if (D[k]) node.nodeValue = node.nodeValue.replace(node.nodeValue.trim(), D[k]);
     }
-    document.querySelectorAll('input[placeholder]').forEach(function (i) { if (D[i.placeholder]) i.placeholder = D[i.placeholder]; });
+    document.querySelectorAll('input[placeholder], textarea[placeholder]').forEach(function (i) { if (D[i.placeholder]) i.placeholder = D[i.placeholder]; });
   }
   var b = document.getElementById('lang');
   b.textContent = LANG === 'en' ? 'ID' : 'EN';
@@ -162,11 +191,11 @@ var NETS = {
   base: { name: 'Base Sepolia', id: 84532, hex: '0x14a34', rpc: 'https://sepolia.base.org', scan: 'https://sepolia.basescan.org',
     factory: '0xC5C0f4cC2e7087eA371B5547b9229F68e7f05E42', router: '0x94cC0AaC535CCDB3C01d6787D6413C739ae12bc4',
     quoter: '0xC5290058841028F1614F3A6F0F5816cAd0df5E27', npm: '0x27F971cb582BF9E50F397e4d29a5C7A34f11faA2',
-    weth: '0x4200000000000000000000000000000000000006', fixedGas: true },
+    weth: '0x4200000000000000000000000000000000000006', info: '0xf44cca8db397b4495395b8e910d2534e17f2c394', fixedGas: true },
   arb: { name: 'Arbitrum Sepolia', id: 421614, hex: '0x66eee', rpc: 'https://sepolia-rollup.arbitrum.io/rpc', scan: 'https://sepolia.arbiscan.io',
     factory: '0x320E974FFD3c3BaC3A714004Ac119783E8097FBA', router: '0x101F443B4d1b059569D643917553c771E1b9663E',
     quoter: '0x2779a0CC1c3e0E44D2542EC3e79e3864Ae93Ef0B', npm: '0x6b2937Bde17889EDCf8fbD8dE31C3C2a70Bc4d65',
-    weth: '0x980B62Da83eFf3D4576C647993b0c1D7faf17c73', fixedGas: false }
+    weth: '0x980B62Da83eFf3D4576C647993b0c1D7faf17c73', info: '0xc16a34c9eb0ef1c674116f7d95eccd8de1f5527e', fixedGas: false }
 };
 var NET_KEY = (function () {
   var q = /[?&]chain=(base|arb)/.exec(location.search);
@@ -218,6 +247,92 @@ var NET = NETS[NET_KEY];
   var quoter = new ethers.Contract(QUOTER, QUOTER_ABI, reader);
   var npm = new ethers.Contract(NPM, NPM_ABI, reader);
   var weth = new ethers.Contract(WETH, TOKEN_ABI, reader);
+  var INFO_ABI = [
+    'function getInfo(address) view returns ((string description, string x, string telegram, string website, bytes logo))',
+    'function setInfo(address token, (string description, string x, string telegram, string website, bytes logo) info)'
+  ];
+  var HOSTS = { x: ['x.com', 'twitter.com'], telegram: ['t.me'], website: null };
+  function safeLink(kind, value) {
+    try {
+      var u = new URL(value);
+      if (u.protocol !== 'https:' || u.username || u.password) return null;
+      if (HOSTS[kind] && HOSTS[kind].indexOf(u.hostname.replace(/^www\./, '')) < 0) return null;
+      return u.href;
+    } catch (e) { return null; }
+  }
+  function logoSrc(hex) {
+    if (!/^0xffd8ff([0-9a-f]{2})+$/i.test(hex || '')) return null;
+    var bin = '';
+    for (var i = 2; i < hex.length; i += 2) bin += String.fromCharCode(parseInt(hex.substr(i, 2), 16));
+    return 'data:image/jpeg;base64,' + btoa(bin);
+  }
+  function showLinks(box, data) {
+    box.textContent = '';
+    [['x', 'X'], ['telegram', 'Telegram'], ['website', 'Website']].forEach(function (k) {
+      var href = safeLink(k[0], data[k[0]]);
+      if (!href) return;
+      var a = document.createElement('a');
+      a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer nofollow';
+      a.textContent = k[1] + ': ' + href.replace(/^https:\/\//, '').replace(/\/$/, '');
+      var line = document.createElement('div'); line.appendChild(a); box.appendChild(line);
+    });
+  }
+  var infoBox = new ethers.Contract(NET.info, INFO_ABI, reader);
+  var formFor = null, newLogo = null, oldLogo = '0x';
+
+  function showInfo(address, data, mine) {
+    var src = data && logoSrc(data.logo);
+    $('logo').hidden = !src; if (src) $('logo').src = src;
+    $('desc').textContent = data ? data.description : '';
+    if (data) showLinks($('links'), data); else $('links').textContent = '';
+    $('linkwarn').hidden = !(data && (data.description || $('links').childNodes.length));
+    $('infoform').hidden = !(mine && data);
+    if (data) oldLogo = data.logo || '0x';
+    // Isian form hanya diganti saat pindah token, supaya ketikan tidak hilang
+    if (data && formFor !== address + account) {
+      formFor = address + account; newLogo = null;
+      $('file').value = ''; $('preview').hidden = true;
+      $('fdesc').value = data.description; $('fx').value = data.x; $('ftg').value = data.telegram; $('fweb').value = data.website;
+    }
+  }
+
+  // Potong jadi kotak lalu kecilkan sampai muat (maks. sekitar 3 KB)
+  function shrink(file) {
+    return new Promise(function (ok, fail) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onerror = function () { URL.revokeObjectURL(url); fail(new Error('image')); };
+      img.onload = function () {
+        URL.revokeObjectURL(url);
+        var side = Math.min(img.width, img.height);
+        var tries = [[96, .8], [96, .65], [80, .65], [64, .7], [64, .5], [48, .5]];
+        for (var i = 0; i < tries.length; i++) {
+          var c = document.createElement('canvas'); c.width = c.height = tries[i][0];
+          var g = c.getContext('2d');
+          g.fillStyle = '#070b09'; g.fillRect(0, 0, c.width, c.height);
+          g.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, c.width, c.height);
+          var data = c.toDataURL('image/jpeg', tries[i][1]), bin = atob(data.split(',')[1]);
+          if (bin.length <= 3000) {
+            var hex = '0x';
+            for (var j = 0; j < bin.length; j++) hex += ('0' + bin.charCodeAt(j).toString(16)).slice(-2);
+            return ok({ src: data, hex: hex, size: bin.length });
+          }
+        }
+        fail(new Error('big'));
+      };
+      img.src = url;
+    });
+  }
+
+  // "@nama" atau "nama" diubah jadi link lengkap
+  function toLink(kind, text) {
+    var v = text.trim();
+    if (!v) return '';
+    var name = /^@?([A-Za-z0-9_]{1,40})$/.exec(v);
+    if (name && kind !== 'website') v = (kind === 'x' ? 'https://x.com/' : 'https://t.me/') + name[1];
+    else if (!/^[a-z]+:/i.test(v)) v = 'https://' + v;
+    return safeLink(kind, v);
+  }
+
   var MAX128 = ethers.BigNumber.from(2).pow(128).sub(1);
   var account = null, info = null, busy = false, loadSeq = 0, quoteSeq = 0, quoteTimer = null;
 
@@ -246,6 +361,7 @@ var NET = NETS[NET_KEY];
     $('buy').disabled = !(on && info);
     $('sell').disabled = !(on && info);
     $('collect').disabled = !(on && info && info.hasFees);
+    $('save').disabled = !(on && info && info.mineToEdit);
   }
 
   function estimates() {
@@ -267,6 +383,7 @@ var NET = NETS[NET_KEY];
   function clearToken() {
     info = null;
     ['addr', 'mybal', 'reserve', 'feeEth', 'feeTok'].forEach(function (i) { $(i).textContent = '-'; });
+    showInfo(null, null, false);
     estimates(); buttons();
   }
 
@@ -284,12 +401,15 @@ var NET = NETS[NET_KEY];
     var r = await Promise.all([
       t.symbol(), weth.balanceOf(launch.pool), account ? t.balanceOf(account) : ethers.constants.Zero,
       // Simulasi baca saja: berapa fee yang menunggu untuk token ini
-      npm.callStatic.collect({ tokenId: launch.positionId, recipient: FACTORY, amount0Max: MAX128, amount1Max: MAX128 }, { from: FACTORY })
+      npm.callStatic.collect({ tokenId: launch.positionId, recipient: FACTORY, amount0Max: MAX128, amount1Max: MAX128 }, { from: FACTORY }),
+      infoBox.getInfo(address).catch(function () { return null; })
     ]);
     if (seq !== loadSeq) return;
     var tokenFirst = ethers.BigNumber.from(address).lt(ethers.BigNumber.from(WETH));
     var feeEth = tokenFirst ? r[3].amount1 : r[3].amount0, feeTok = tokenFirst ? r[3].amount0 : r[3].amount1;
-    info = { address: address, symbol: r[0], mine: r[2], hasFees: feeEth.gt(0) || feeTok.gt(0) };
+    var mineToEdit = same(launch.creator, account);
+    info = { address: address, symbol: r[0], mine: r[2], hasFees: feeEth.gt(0) || feeTok.gt(0), mineToEdit: mineToEdit && !!r[4] };
+    showInfo(address, r[4], mineToEdit);
     $('addr').textContent = address;
     $('mybal').textContent = account ? fmt(r[2]) + ' ' + r[0] : '-';
     $('reserve').textContent = fmt(r[1]) + ' ETH';
@@ -339,7 +459,7 @@ var NET = NETS[NET_KEY];
   // Base memakai batas gas tetap. Arbitrum dihitung dulu (+25%) karena biayanya berbeda.
   async function gas(contract, method, args, fixed, value) {
     var o = value ? { value: value } : {};
-    if (NET.fixedGas) o.gasLimit = fixed;
+    if (NET.fixedGas && fixed) o.gasLimit = fixed;
     else {
       // Hitung lewat RPC jaringan, bukan lewat dompet
       try {
@@ -440,6 +560,30 @@ var NET = NETS[NET_KEY];
     var address = info.address;
     send(L('Bagikan fee', 'Pay out fees'), function (signer) {
       return gas(factory.connect(signer), 'collectFees', [address], 500000);
+    });
+  };
+
+  $('file').onchange = function () {
+    var f = $('file').files[0];
+    newLogo = null; $('preview').hidden = true;
+    if (!f) return;
+    shrink(f).then(function (out) {
+      newLogo = out.hex; $('preview').src = out.src; $('preview').hidden = false;
+      say(L('Logo siap (', 'Logo ready (') + (out.size / 1000).toFixed(1) + ' KB).');
+    }).catch(function () { $('file').value = ''; say(L('Gambar tidak bisa dipakai. Coba gambar lain.', 'That image cannot be used. Try another one.')); });
+  };
+
+  $('save').onclick = function () {
+    var desc = $('fdesc').value.trim();
+    if (new TextEncoder().encode(desc).length > 280) return say(L('Deskripsi terlalu panjang.', 'The description is too long.'));
+    var data = { description: desc, x: toLink('x', $('fx').value), telegram: toLink('telegram', $('ftg').value), website: toLink('website', $('fweb').value), logo: newLogo || oldLogo };
+    if (data.x === null) return say(L('Link X tidak sesuai. Isi @nama atau https://x.com/nama', 'Invalid X link. Use @name or https://x.com/name'));
+    if (data.telegram === null) return say(L('Link Telegram tidak sesuai. Isi @nama atau https://t.me/nama', 'Invalid Telegram link. Use @name or https://t.me/name'));
+    if (data.website === null) return say(L('Website harus diawali https://', 'The website must start with https://'));
+    if ([data.x, data.telegram, data.website].some(function (v) { return v.length > 100; })) return say(L('Link terlalu panjang.', 'A link is too long.'));
+    var address = info.address;
+    send(L('Simpan info', 'Save info'), function (signer) {
+      return gas(new ethers.Contract(NET.info, INFO_ABI, signer), 'setInfo', [address, data], null);
     });
   };
 
