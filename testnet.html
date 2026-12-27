@@ -40,7 +40,8 @@
     <button id="lang" type="button">EN</button>
   </div>
   <div class="tag">MULTI-CHAIN TOKEN LAUNCHER</div>
-  <div class="sub">Buat, beli, dan jual token di Base Sepolia</div>
+  <div class="sub">Buat, beli, dan jual token. Pilih jaringan:</div>
+  <select id="net" aria-label="Network"><option value="base">Base Sepolia</option><option value="arb">Arbitrum Sepolia</option></select>
   <div class="warn">Halaman latihan. Pakai hanya uang tes dan dompet latihan. Kontrak belum diaudit.</div>
 
   <section>
@@ -107,7 +108,7 @@ var LANG = (function () {
 function L(id, en) { return LANG === 'en' ? en : id; }
 (function () {
   var D = {
- "Buat, beli, dan jual token di Base Sepolia": "Create, buy, and sell tokens on Base Sepolia",
+ "Buat, beli, dan jual token. Pilih jaringan:": "Create, buy, and sell tokens. Choose a network:",
  "Halaman latihan. Pakai hanya uang tes dan dompet latihan. Kontrak belum diaudit.": "Practice page. Use only test money and a practice wallet. The contract has not been audited.",
  "Sambungkan MetaMask": "Connect MetaMask",
  "Dompet tidak terdeteksi di browser ini.": "No wallet detected in this browser.",
@@ -154,6 +155,31 @@ function L(id, en) { return LANG === 'en' ? en : id; }
   };
 })();
 </script>
+<script>
+// Daftar jaringan latihan. Alamat Uniswap v3 dari halaman resminya.
+var NETS = {
+  base: { name: 'Base Sepolia', id: 84532, hex: '0x14a34', rpc: 'https://sepolia.base.org', scan: 'https://sepolia.basescan.org',
+    factory: '0xC5C0f4cC2e7087eA371B5547b9229F68e7f05E42', router: '0x94cC0AaC535CCDB3C01d6787D6413C739ae12bc4',
+    quoter: '0xC5290058841028F1614F3A6F0F5816cAd0df5E27', npm: '0x27F971cb582BF9E50F397e4d29a5C7A34f11faA2',
+    weth: '0x4200000000000000000000000000000000000006', fixedGas: true },
+  arb: { name: 'Arbitrum Sepolia', id: 421614, hex: '0x66eee', rpc: 'https://sepolia-rollup.arbitrum.io/rpc', scan: 'https://sepolia.arbiscan.io',
+    factory: '0x320E974FFD3c3BaC3A714004Ac119783E8097FBA', router: '0x101F443B4d1b059569D643917553c771E1b9663E',
+    quoter: '0x2779a0CC1c3e0E44D2542EC3e79e3864Ae93Ef0B', npm: '0x6b2937Bde17889EDCf8fbD8dE31C3C2a70Bc4d65',
+    weth: '0x980B62Da83eFf3D4576C647993b0c1D7faf17c73', fixedGas: false }
+};
+var NET_KEY = (function () {
+  var q = /[?&]chain=(base|arb)/.exec(location.search);
+  var k = q && q[1];
+  try { if (k) localStorage.setItem('chain', k); else k = localStorage.getItem('chain'); } catch (e) {}
+  return NETS[k] ? k : 'base';
+})();
+var NET = NETS[NET_KEY];
+(function () {
+  var s = document.getElementById('net');
+  s.value = NET_KEY;
+  s.onchange = function () { location.search = '?chain=' + s.value; };
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
 <script>
 (function () {
@@ -161,14 +187,9 @@ function L(id, en) { return LANG === 'en' ? en : id; }
   var say = function (t) { $('status').textContent = t; };
   if (!window.ethers) { say(L('Pustaka ethers gagal dimuat. Cek internet, lalu muat ulang.', 'The ethers library failed to load. Check your internet and reload.')); return; }
 
-  var FACTORY = '0xC5C0f4cC2e7087eA371B5547b9229F68e7f05E42';
-  // Kontrak resmi Uniswap v3 di Base Sepolia
-  var ROUTER = '0x94cC0AaC535CCDB3C01d6787D6413C739ae12bc4';
-  var QUOTER = '0xC5290058841028F1614F3A6F0F5816cAd0df5E27';
-  var NPM = '0x27F971cb582BF9E50F397e4d29a5C7A34f11faA2';
-  var WETH = '0x4200000000000000000000000000000000000006';
+  var FACTORY = NET.factory, ROUTER = NET.router, QUOTER = NET.quoter, NPM = NET.npm, WETH = NET.weth;
   var POOL_FEE = 10000, ROUTER_SELF = '0x0000000000000000000000000000000000000002';
-  var CHAIN_ID = 84532, CHAIN_HEX = '0x14a34';
+  var CHAIN_ID = NET.id, CHAIN_HEX = NET.hex;
   var FACTORY_ABI = [
     'function createToken(string,string,bytes32) returns (address)',
     'function getTokenCount() view returns (uint256)',
@@ -191,7 +212,7 @@ function L(id, en) { return LANG === 'en' ? en : id; }
   var QUOTER_ABI = ['function quoteExactInputSingle((address tokenIn,address tokenOut,uint256 amountIn,uint24 fee,uint160 sqrtPriceLimitX96)) returns (uint256 amountOut, uint160, uint32, uint256)'];
   var NPM_ABI = ['function collect((uint256 tokenId,address recipient,uint128 amount0Max,uint128 amount1Max)) payable returns (uint256 amount0, uint256 amount1)'];
 
-  var reader = new ethers.providers.StaticJsonRpcProvider('https://sepolia.base.org', CHAIN_ID);
+  var reader = new ethers.providers.StaticJsonRpcProvider(NET.rpc, CHAIN_ID);
   var factory = new ethers.Contract(FACTORY, FACTORY_ABI, reader);
   var quoter = new ethers.Contract(QUOTER, QUOTER_ABI, reader);
   var npm = new ethers.Contract(NPM, NPM_ABI, reader);
@@ -304,14 +325,22 @@ function L(id, en) { return LANG === 'en' ? en : id; }
       await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: CHAIN_HEX }] });
     } catch (e) {
       await window.ethereum.request({ method: 'wallet_addEthereumChain', params: [{
-        chainId: CHAIN_HEX, chainName: 'Base Sepolia',
+        chainId: CHAIN_HEX, chainName: NET.name,
         nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
-        rpcUrls: ['https://sepolia.base.org'],
-        blockExplorerUrls: ['https://sepolia.basescan.org']
+        rpcUrls: [NET.rpc],
+        blockExplorerUrls: [NET.scan]
       }] });
     }
     id = await window.ethereum.request({ method: 'eth_chainId' });
-    if (parseInt(id, 16) !== CHAIN_ID) throw new Error(L('Pindahkan jaringan ke Base Sepolia dulu.', 'Switch the network to Base Sepolia first.'));
+    if (parseInt(id, 16) !== CHAIN_ID) throw new Error(L('Pindahkan jaringan ke ' + NET.name + ' dulu.', 'Switch the network to ' + NET.name + ' first.'));
+  }
+
+  // Base memakai batas gas tetap. Arbitrum dihitung dulu (+25%) karena biayanya berbeda.
+  async function gas(contract, method, args, fixed, value) {
+    var o = value ? { value: value } : {};
+    if (NET.fixedGas) o.gasLimit = fixed;
+    else o.gasLimit = (await contract.estimateGas[method].apply(null, args.concat([o]))).mul(125).div(100);
+    return contract[method].apply(null, args.concat([o]));
   }
 
   async function send(label, work, selectNewest) {
@@ -344,7 +373,7 @@ function L(id, en) { return LANG === 'en' ? en : id; }
     if (!n || !s) return say(L('Isi nama dan simbol dulu.', 'Enter a name and symbol first.'));
     var salt = ethers.utils.hexlify(ethers.utils.randomBytes(32));
     send(L('Buat token', 'Create token'), function (signer) {
-      return factory.connect(signer).createToken(n, s, salt, { gasLimit: 7500000 });
+      return gas(factory.connect(signer), 'createToken', [n, s, salt], 7500000);
     }, true);
   };
 
@@ -354,9 +383,9 @@ function L(id, en) { return LANG === 'en' ? en : id; }
     var address = info.address;
     send(L('Beli', 'Buy'), async function (signer) {
       var min = (await quote(WETH, address, v)).mul(97).div(100);
-      return new ethers.Contract(ROUTER, ROUTER_ABI, signer).exactInputSingle(
-        { tokenIn: WETH, tokenOut: address, fee: POOL_FEE, recipient: account, amountIn: v, amountOutMinimum: min, sqrtPriceLimitX96: 0 },
-        { value: v, gasLimit: 350000 });
+      return gas(new ethers.Contract(ROUTER, ROUTER_ABI, signer), 'exactInputSingle',
+        [{ tokenIn: WETH, tokenOut: address, fee: POOL_FEE, recipient: account, amountIn: v, amountOutMinimum: min, sqrtPriceLimitX96: 0 }],
+        350000, v);
     });
   };
 
@@ -371,24 +400,24 @@ function L(id, en) { return LANG === 'en' ? en : id; }
       var allowed = await new ethers.Contract(address, TOKEN_ABI, reader).allowance(account, ROUTER);
       if (allowed.lt(x)) {
         say(L('Langkah 1 dari 2: setujui izin jual di MetaMask...', 'Step 1 of 2: approve the sale in MetaMask...'));
-        await (await token.approve(ROUTER, x, { gasLimit: 100000 })).wait();
+        await (await gas(token, 'approve', [ROUTER, x], 100000)).wait();
         await new Promise(function (ok) { setTimeout(ok, 3000); });
         say(L('Langkah 2 dari 2: konfirmasi jual di MetaMask...', 'Step 2 of 2: confirm the sale in MetaMask...'));
       }
       var out = await quote(address, WETH, x), min = out.mul(97).div(100);
       if (min.isZero()) throw new Error(L('Jumlahnya terlalu kecil.', 'The amount is too small.'));
       var router = new ethers.Contract(ROUTER, ROUTER_ABI, signer);
-      return router.multicall([
+      return gas(router, 'multicall', [[
         router.interface.encodeFunctionData('exactInputSingle', [{ tokenIn: address, tokenOut: WETH, fee: POOL_FEE, recipient: ROUTER_SELF, amountIn: x, amountOutMinimum: min, sqrtPriceLimitX96: 0 }]),
         router.interface.encodeFunctionData('unwrapWETH9', [min, account])
-      ], { gasLimit: 400000 });
+      ]], 400000);
     });
   };
 
   $('collect').onclick = function () {
     var address = info.address;
     send(L('Bagikan fee', 'Pay out fees'), function (signer) {
-      return factory.connect(signer).collectFees(address, { gasLimit: 500000 });
+      return gas(factory.connect(signer), 'collectFees', [address], 500000);
     });
   };
 
@@ -418,7 +447,7 @@ function L(id, en) { return LANG === 'en' ? en : id; }
     }
   };
 
-  $('deeplink').href = 'https://metamask.app.link/dapp/' + location.host + location.pathname;
+  $('deeplink').href = 'https://metamask.app.link/dapp/' + location.host + location.pathname + '?chain=' + NET_KEY;
   if (!window.ethereum) {
     $('connect').hidden = true;
     $('nowallet').hidden = false;

@@ -34,6 +34,7 @@
   footer.wrap{padding:36px 18px;color:#6f857a;font-size:13px;text-align:center}
   #lang{width:auto;margin:0;background:transparent;color:#eef7f1;border:1px solid #2a4a37;border-radius:10px;padding:7px 12px;font:700 14px system-ui,sans-serif}
   i{font-style:normal;color:#22e57f}
+  #net{margin-top:12px;background:#0d1410;color:#eef7f1;border:1px solid #2a4a37;border-radius:10px;padding:9px 12px;font:600 14px system-ui,sans-serif}
   .bigmark svg{filter:drop-shadow(0 0 18px rgba(34,229,127,.45))}
   .tag{font-size:12px;letter-spacing:3px;color:#8ea598;margin:6px 0 16px}
 </style>
@@ -54,7 +55,8 @@
   <div class="wrap">
     <div class="bigmark"><svg width="92" height="92" viewBox="28 12 144 186" aria-hidden="true"><path d="M100 14c32 46 66 78 66 116a66 66 0 0 1-132 0c0-38 34-70 66-116z" fill="#22e57f"/><path fill="#070b09" d="M84 82c-4 34-14 60-30 84 24-18 38-48 42-80zM112 88c-2 40-12 70-28 98 26-22 42-56 42-94zM140 108c-2 26-10 46-22 66 20-16 32-38 34-62z"/></svg></div>
     <div class="tag">MULTI-CHAIN TOKEN LAUNCHER</div>
-    <span class="badge">Mode latihan · Base Sepolia</span>
+    <span class="badge">Mode latihan</span>
+    <div><select id="net" aria-label="Network"><option value="base">Base Sepolia</option><option value="arb">Arbitrum Sepolia</option></select></div>
     <h1>Bikin tokenmu,<br><span>dapat bagianmu</span></h1>
     <p>Buat token dalam hitungan menit. Setiap kali token itu dibeli atau dijual, pembuatnya ikut mendapat fee.</p>
     <div class="cta">
@@ -147,11 +149,42 @@ function L(id, en) { return LANG === 'en' ? en : id; }
   };
 })();
 </script>
+<script>
+// Daftar jaringan latihan. Alamat Uniswap v3 dari halaman resminya.
+var NETS = {
+  base: { name: 'Base Sepolia', id: 84532, hex: '0x14a34', rpc: 'https://sepolia.base.org', scan: 'https://sepolia.basescan.org',
+    factory: '0xC5C0f4cC2e7087eA371B5547b9229F68e7f05E42', router: '0x94cC0AaC535CCDB3C01d6787D6413C739ae12bc4',
+    quoter: '0xC5290058841028F1614F3A6F0F5816cAd0df5E27', npm: '0x27F971cb582BF9E50F397e4d29a5C7A34f11faA2',
+    weth: '0x4200000000000000000000000000000000000006', fixedGas: true },
+  arb: { name: 'Arbitrum Sepolia', id: 421614, hex: '0x66eee', rpc: 'https://sepolia-rollup.arbitrum.io/rpc', scan: 'https://sepolia.arbiscan.io',
+    factory: '0x320E974FFD3c3BaC3A714004Ac119783E8097FBA', router: '0x101F443B4d1b059569D643917553c771E1b9663E',
+    quoter: '0x2779a0CC1c3e0E44D2542EC3e79e3864Ae93Ef0B', npm: '0x6b2937Bde17889EDCf8fbD8dE31C3C2a70Bc4d65',
+    weth: '0x980B62Da83eFf3D4576C647993b0c1D7faf17c73', fixedGas: false }
+};
+var NET_KEY = (function () {
+  var q = /[?&]chain=(base|arb)/.exec(location.search);
+  var k = q && q[1];
+  try { if (k) localStorage.setItem('chain', k); else k = localStorage.getItem('chain'); } catch (e) {}
+  return NETS[k] ? k : 'base';
+})();
+var NET = NETS[NET_KEY];
+(function () {
+  var s = document.getElementById('net');
+  s.value = NET_KEY;
+  s.onchange = function () { location.search = '?chain=' + s.value; };
+})();
+</script>
+<script>
+(function () {
+  document.querySelectorAll('a[href="testnet.html"]').forEach(function (a) { a.href = 'testnet.html?chain=' + NET_KEY; });
+  document.querySelector('.badge').textContent = L('Mode latihan', 'Practice mode') + ' · ' + NET.name;
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
 <script>
 (async function () {
   var count = document.getElementById('count'), list = document.getElementById('list');
-  var FACTORY = '0xC5C0f4cC2e7087eA371B5547b9229F68e7f05E42';
+  var FACTORY = NET.factory;
   function el(tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -159,7 +192,7 @@ function L(id, en) { return LANG === 'en' ? en : id; }
     return e;
   }
   try {
-    var reader = new ethers.providers.StaticJsonRpcProvider('https://sepolia.base.org', 84532);
+    var reader = new ethers.providers.StaticJsonRpcProvider(NET.rpc, NET.id);
     var factory = new ethers.Contract(FACTORY, [
       'function getTokenCount() view returns (uint256)',
       'function allTokens(uint256) view returns (address)'
