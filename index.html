@@ -31,6 +31,15 @@
   .avatar{flex:none;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#04140b}
   .token div:last-child{min-width:0;overflow-wrap:anywhere}
   img.avatar{object-fit:cover}
+  .token{position:relative}
+  [hidden]{display:none!important}
+  .token:active{border-color:#22e57f}
+  .token a.open{color:inherit;font-size:16px;font-weight:700;text-decoration:none}
+  .token a.open::after{content:"";position:absolute;inset:0;border-radius:14px}
+  .token .links a{position:relative;z-index:1;width:fit-content}
+  .token .desc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .token .go{color:#22e57f;font-weight:700}
+  #search{width:100%;background:#0d1410;color:#eef7f1;border:1px solid #2a4a37;border-radius:12px;padding:12px;margin-top:10px;font:inherit}
   .token a{display:block;font-size:13px;color:#7dffb0}
   .fee{font-size:40px;font-weight:800;color:#22e57f}
   footer.wrap{padding:36px 18px;color:#6f857a;font-size:13px;text-align:center}
@@ -81,6 +90,8 @@
   <section>
     <h2>Token terbaru</h2>
     <p class="muted" id="count">Memuat...</p>
+    <input id="search" type="search" placeholder="Cari nama, simbol, atau alamat" aria-label="Cari nama, simbol, atau alamat" hidden>
+    <p class="muted" id="nomatch" hidden>Tidak ada token yang cocok.</p>
     <div class="grid" id="list" style="margin-top:10px"></div>
   </section>
 
@@ -124,6 +135,8 @@ function L(id, en) { return LANG === 'en' ? en : id; }
  "Dapat fee": "Earn fees",
  "Fee dibagikan dari kontrak langsung ke dompet pembuat token dan platform.": "Fees are paid from the contract straight to the creator's and the platform's wallets.",
  "Token terbaru": "Latest tokens",
+ "Cari nama, simbol, atau alamat": "Search name, symbol, or address",
+ "Tidak ada token yang cocok.": "No matching token.",
  "Memuat...": "Loading...",
  "Fee yang jelas": "Clear fees",
  "dari setiap transaksi beli atau jual.": "of every buy or sell.",
@@ -216,6 +229,33 @@ var NET = NETS[NET_KEY];
     });
   }
   var count = document.getElementById('count'), list = document.getElementById('list');
+  var search = document.getElementById('search'), nomatch = document.getElementById('nomatch');
+  var POOL_ABI = ['function slot0() view returns (uint160, int24, uint16, uint16, uint16, uint8, bool)'];
+  // Harga dibaca dari pool Uniswap. Hasilnya: nilai seluruh suplai (1 miliar token) dalam wei.
+  async function marketCap(token, pool, weth, provider) {
+    var s = await new ethers.Contract(pool, POOL_ABI, provider).slot0();
+    var p = BigInt(s[0].toString()), q = p * p, one = BigInt(1) << BigInt(192), supply = BigInt('1' + '0'.repeat(27));
+    if (!q) return null;
+    var tokenFirst = BigInt(token) < BigInt(weth);
+    return tokenFirst ? q * supply / one : one * supply / q;
+  }
+  // Angka sangat kecil ditulis lengkap, 4 angka penting
+  function short(wei) {
+    var p = ethers.utils.formatEther(wei.toString()).split('.');
+    var m = p[0] === '0' ? /^(0*)([0-9]{0,4})/.exec(p[1]) : null;
+    var frac = m ? m[1] + m[2] : p[1].slice(0, 4);
+    frac = frac.replace(/0+$/, '');
+    return p[0] + (frac ? '.' + frac : '');
+  }
+  function filter() {
+    var q = search.value.trim().toLowerCase(), shown = 0;
+    Array.from(list.children).forEach(function (c) {
+      c.hidden = q !== '' && c.dataset.find.indexOf(q) < 0;
+      if (!c.hidden) shown++;
+    });
+    nomatch.hidden = !(q && !shown);
+  }
+  search.oninput = filter;
   var FACTORY = NET.factory;
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -227,36 +267,55 @@ var NET = NETS[NET_KEY];
     var reader = new ethers.providers.StaticJsonRpcProvider(NET.rpc, NET.id);
     var factory = new ethers.Contract(FACTORY, [
       'function getTokenCount() view returns (uint256)',
-      'function allTokens(uint256) view returns (address)'
+      'function allTokens(uint256) view returns (address)',
+      'function launches(address) view returns (address creator, address pool, uint256 positionId)'
     ], reader);
     var n = (await factory.getTokenCount()).toNumber();
-    count.textContent = n ? n + L(' token sudah dibuat', ' tokens created') : L('Belum ada token. Jadilah yang pertama.', 'No tokens yet. Be the first.');
+    var total = n ? n + L(' token sudah dibuat', ' tokens created') : L('Belum ada token. Jadilah yang pertama.', 'No tokens yet. Be the first.');
+    var MAX = 30;
+    count.textContent = total;
     var colors = ['#22e57f', '#7dffb0', '#0fae62', '#a8f07a', '#3fd9b0'];
-    for (var i = n - 1; i >= 0 && i >= n - 6; i--) {
+    var box = new ethers.Contract(NET.info, INFO_ABI, reader);
+    var load = async function (i) {
       var address = await factory.allTokens(i);
       var t = new ethers.Contract(address, [
         'function name() view returns (string)',
         'function symbol() view returns (string)'
       ], reader);
-      var box = new ethers.Contract(NET.info, INFO_ABI, reader);
-      var r = await Promise.all([t.name(), t.symbol(), box.getInfo(address).catch(function () { return null; })]);
+      var r = await Promise.all([t.name(), t.symbol(), box.getInfo(address).catch(function () { return null; }),
+        factory.launches(address).then(function (l) { return marketCap(address, l.pool, NET.weth, reader); }).catch(function () { return null; })]);
       var data = r[2], src = data && logoSrc(data.logo);
       var card = el('div', 'card token');
+      card.dataset.find = (r[0] + ' ' + r[1] + ' ' + address).toLowerCase();
       var avatar = el('div', 'avatar', (Array.from(r[1])[0] || '?').toUpperCase());
       avatar.style.background = colors[i % colors.length];
       var info = el('div');
-      info.appendChild(el('strong', '', r[0] + ' (' + r[1] + ')'));
+      var open = el('a', 'open', r[0] + ' (' + r[1] + ')');
+      open.href = 'testnet.html?chain=' + NET_KEY + '&token=' + address;
+      info.appendChild(open);
+      if (r[3] !== null) info.appendChild(el('p', '', 'Market cap: ' + short(r[3]) + ' ETH'));
       info.appendChild(el('p', '', address.slice(0, 6) + '...' + address.slice(-4)));
-      info.appendChild(el('p', '', L('Di Uniswap v3', 'On Uniswap v3')));
       if (src) { avatar = el('img', 'avatar'); avatar.src = src; avatar.alt = ''; }
       if (data) {
-        if (data.description) info.appendChild(el('p', '', data.description));
-        var links = el('div'); showLinks(links, data); info.appendChild(links);
+        if (data.description) info.appendChild(el('p', 'desc', data.description));
+        var links = el('div', 'links'); showLinks(links, data); info.appendChild(links);
       }
+      info.appendChild(el('p', 'go', L('Beli / jual ›', 'Buy / sell ›')));
       card.appendChild(avatar);
       card.appendChild(info);
-      list.appendChild(card);
+      return card;
+    };
+    // Dimuat 5 sekaligus, urut dari yang terbaru. Satu token gagal tidak menghentikan yang lain.
+    var failed = 0, end = Math.max(0, n - MAX);
+    for (var i = n - 1; i >= end; i -= 5) {
+      var batch = [];
+      for (var j = i; j > i - 5 && j >= end; j--) batch.push(load(j).catch(function () { failed++; return null; }));
+      (await Promise.all(batch)).forEach(function (c) { if (c) list.appendChild(c); });
+      search.hidden = !list.children.length;
+      filter();
     }
+    if (n > MAX) count.textContent = total + L(' · menampilkan ' + MAX + ' terbaru', ' · showing the latest ' + MAX);
+    if (failed) count.textContent += L(' · sebagian belum termuat, muat ulang halaman', ' · some did not load, reload the page');
   } catch (e) {
     count.textContent = L('Daftar token belum bisa dimuat. Muat ulang halaman.', 'Could not load tokens. Reload the page.');
   }

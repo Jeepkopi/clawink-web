@@ -44,11 +44,12 @@
     <button id="lang" type="button">EN</button>
   </div>
   <div class="tag">MULTI-CHAIN TOKEN LAUNCHER</div>
+  <div id="back" hidden><a id="backlink" href="home.html">‹ Semua token</a></div>
   <div class="sub">Buat, beli, dan jual token. Pilih jaringan:</div>
   <select id="net" aria-label="Network"><option value="base">Base Sepolia</option><option value="arb">Arbitrum Sepolia</option></select>
   <div class="warn">Halaman latihan. Pakai hanya uang tes dan dompet latihan. Kontrak belum diaudit.</div>
 
-  <section>
+  <section id="walletbox">
     <button id="connect">Sambungkan MetaMask</button>
     <div id="nowallet" class="muted" hidden>Dompet tidak terdeteksi di browser ini. <a id="deeplink" href="#">Buka di aplikasi MetaMask</a></div>
     <dl>
@@ -57,17 +58,19 @@
     </dl>
   </section>
 
-  <section>
+  <section id="createbox">
     <h2>Buat token</h2>
     <input id="name" placeholder="Nama token, mis. Kopi" maxlength="32">
     <input id="symbol" placeholder="Simbol, mis. KOPI" maxlength="10">
     <button id="create" class="act" disabled>Buat token</button>
   </section>
 
-  <section>
-    <h2>Pilih token</h2>
+  <section id="tokenbox">
+    <h2 id="tokentitle">Pilih token</h2>
     <select id="tokens"><option value="">Memuat daftar...</option></select>
     <dl>
+      <dt>Harga per token</dt><dd id="price">-</dd>
+      <dt>Market cap</dt><dd id="mcap">-</dd>
       <dt>Alamat</dt><dd id="addr">-</dd>
       <dt>Token saya</dt><dd id="mybal">-</dd>
       <dt>ETH di pasar</dt><dd id="reserve">-</dd>
@@ -77,6 +80,9 @@
     <div id="desc" class="desc"></div>
     <div id="links" class="links"></div>
     <div id="linkwarn" class="muted" hidden>Info diisi pembuat token dan belum diperiksa. Hati-hati membuka link.</div>
+    <div id="openline" hidden><a id="open" href="#">Buka halaman token ini</a></div>
+    <button id="share" class="alt" disabled>Salin link token</button>
+    <input id="sharelink" readonly hidden aria-label="Link">
     <button id="reload" class="alt">Muat ulang data</button>
   </section>
 
@@ -119,7 +125,7 @@
   </section>
 
   <div id="status">Memuat...</div>
-  <div class="muted" style="text-align:center">v5</div>
+  <div class="muted" style="text-align:center">v6</div>
 </main>
 
 <script>
@@ -143,6 +149,10 @@ function L(id, en) { return LANG === 'en' ? en : id; }
  "Simbol, mis. KOPI": "Symbol, e.g. KOPI",
  "Pilih token": "Choose token",
  "Memuat daftar...": "Loading list...",
+ "‹ Semua token": "‹ All tokens",
+ "Harga per token": "Price per token",
+ "Buka halaman token ini": "Open this token's page",
+ "Salin link token": "Copy token link",
  "Alamat": "Address",
  "Token saya": "My tokens",
  "ETH di pasar": "ETH in the market",
@@ -278,6 +288,27 @@ var NET = NETS[NET_KEY];
     });
   }
   var infoBox = new ethers.Contract(NET.info, INFO_ABI, reader);
+  var POOL_ABI = ['function slot0() view returns (uint160, int24, uint16, uint16, uint16, uint8, bool)'];
+  // Harga dibaca dari pool Uniswap. Hasilnya: nilai seluruh suplai (1 miliar token) dalam wei.
+  async function marketCap(token, pool, weth, provider) {
+    var s = await new ethers.Contract(pool, POOL_ABI, provider).slot0();
+    var p = BigInt(s[0].toString()), q = p * p, one = BigInt(1) << BigInt(192), supply = BigInt('1' + '0'.repeat(27));
+    if (!q) return null;
+    var tokenFirst = BigInt(token) < BigInt(weth);
+    return tokenFirst ? q * supply / one : one * supply / q;
+  }
+  // Angka sangat kecil ditulis lengkap, 4 angka penting
+  function short(wei) {
+    var p = ethers.utils.formatEther(wei.toString()).split('.');
+    var m = p[0] === '0' ? /^(0*)([0-9]{0,4})/.exec(p[1]) : null;
+    var frac = m ? m[1] + m[2] : p[1].slice(0, 4);
+    frac = frac.replace(/0+$/, '');
+    return p[0] + (frac ? '.' + frac : '');
+  }
+  // Halaman satu token: ?chain=...&token=0x...
+  var TOKEN_ARG = (/[?&]token=(0x[0-9a-fA-F]{40})(&|$)/.exec(location.search) || [])[1] || null;
+  if (TOKEN_ARG) TOKEN_ARG = TOKEN_ARG.toLowerCase();
+  function tokenUrl(address) { return location.origin + location.pathname + '?chain=' + NET_KEY + '&token=' + address; }
   var formFor = null, newLogo = null, oldLogo = '0x';
 
   function showInfo(address, data, mine) {
@@ -382,7 +413,8 @@ var NET = NETS[NET_KEY];
 
   function clearToken() {
     info = null;
-    ['addr', 'mybal', 'reserve', 'feeEth', 'feeTok'].forEach(function (i) { $(i).textContent = '-'; });
+    ['price', 'mcap', 'addr', 'mybal', 'reserve', 'feeEth', 'feeTok'].forEach(function (i) { $(i).textContent = '-'; });
+    $('share').disabled = true; $('openline').hidden = true; $('sharelink').hidden = true;
     showInfo(null, null, false);
     estimates(); buttons();
   }
@@ -402,7 +434,8 @@ var NET = NETS[NET_KEY];
       t.symbol(), weth.balanceOf(launch.pool), account ? t.balanceOf(account) : ethers.constants.Zero,
       // Simulasi baca saja: berapa fee yang menunggu untuk token ini
       npm.callStatic.collect({ tokenId: launch.positionId, recipient: FACTORY, amount0Max: MAX128, amount1Max: MAX128 }, { from: FACTORY }),
-      infoBox.getInfo(address).catch(function () { return null; })
+      infoBox.getInfo(address).catch(function () { return null; }),
+      marketCap(address, launch.pool, WETH, reader).catch(function () { return null; })
     ]);
     if (seq !== loadSeq) return;
     var tokenFirst = ethers.BigNumber.from(address).lt(ethers.BigNumber.from(WETH));
@@ -411,6 +444,11 @@ var NET = NETS[NET_KEY];
     info = { address: address, symbol: r[0], mine: r[2], hasFees: feeEth.gt(0) || feeTok.gt(0), mineToEdit: mineToEdit && !!r[4] };
     showInfo(address, r[4], mineToEdit);
     $('addr').textContent = address;
+    $('price').textContent = r[5] === null ? '-' : short(r[5] / BigInt(1000000000)) + ' ETH';
+    $('mcap').textContent = r[5] === null ? '-' : short(r[5]) + ' ETH';
+    $('share').disabled = false;
+    $('open').href = 'testnet.html?chain=' + NET_KEY + '&token=' + address;
+    $('openline').hidden = !!TOKEN_ARG;
     $('mybal').textContent = account ? fmt(r[2]) + ' ' + r[0] : '-';
     $('reserve').textContent = fmt(r[1]) + ' ETH';
     $('feeEth').textContent = fmt(feeEth) + ' ETH';
@@ -418,7 +456,27 @@ var NET = NETS[NET_KEY];
     estimates(); buttons();
   }
 
+  async function loadOne() {
+    var launch = await factory.launches(TOKEN_ARG);
+    $('tokens').textContent = '';
+    if (/^0x0{40}$/.test(launch.pool)) {
+      $('tokentitle').textContent = L('Token tidak ditemukan di ', 'Token not found on ') + NET.name;
+      clearToken();
+      say($('tokentitle').textContent);
+      return false;
+    }
+    var address = ethers.utils.getAddress(TOKEN_ARG);
+    var t = new ethers.Contract(address, TOKEN_ABI, reader);
+    var label = (await t.name()) + ' (' + (await t.symbol()) + ')';
+    $('tokens').add(new Option(label, address));
+    $('tokentitle').textContent = label;
+    document.title = label + ' - ClawInk';
+    await loadToken();
+    return true;
+  }
+
   async function loadList(selectNewest) {
+    if (TOKEN_ARG) return loadOne();
     var keep = $('tokens').value;
     var count = (await factory.getTokenCount()).toNumber();
     var items = [];
@@ -435,7 +493,7 @@ var NET = NETS[NET_KEY];
   }
 
   async function refresh(selectNewest) {
-    try { await loadList(selectNewest); await loadWallet(); return true; }
+    try { var found = await loadList(selectNewest); await loadWallet(); return found === false ? null : true; }
     catch (e) { say(L('Gagal membaca data. Ketuk "Muat ulang data".', 'Could not read data. Tap "Reload data".')); return false; }
   }
 
@@ -587,6 +645,17 @@ var NET = NETS[NET_KEY];
     });
   };
 
+  $('share').onclick = function () {
+    if (!info) return;
+    var url = tokenUrl(info.address);
+    var manual = function () {
+      $('sharelink').value = url; $('sharelink').hidden = false; $('sharelink').select();
+      say(L('Tekan lama link di atas untuk menyalin.', 'Long-press the link above to copy it.'));
+    };
+    if (!navigator.clipboard) return manual();
+    navigator.clipboard.writeText(url).then(function () { say(L('Link disalin.', 'Link copied.')); }, manual);
+  };
+
   $('max').onclick = function () {
     if (info && account) { $('sellAmt').value = ethers.utils.formatEther(info.mine); estimates(); }
   };
@@ -613,7 +682,14 @@ var NET = NETS[NET_KEY];
     }
   };
 
-  $('deeplink').href = 'https://metamask.app.link/dapp/' + location.host + location.pathname + '?chain=' + NET_KEY;
+  $('deeplink').href = 'https://metamask.app.link/dapp/' + location.host + location.pathname + '?chain=' + NET_KEY + (TOKEN_ARG ? '&token=' + TOKEN_ARG : '');
+  if (TOKEN_ARG) {
+    $('createbox').hidden = true; $('tokens').hidden = true; $('back').hidden = false;
+    $('backlink').href = 'home.html?chain=' + NET_KEY;
+    $('tokentitle').textContent = L('Memuat...', 'Loading...');
+    // Info token ditaruh paling atas
+    $('walletbox').parentNode.insertBefore($('tokenbox'), $('walletbox'));
+  }
   if (!window.ethereum) {
     $('connect').hidden = true;
     $('nowallet').hidden = false;
