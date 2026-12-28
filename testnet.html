@@ -133,7 +133,7 @@
   </section>
 
   <div id="status">Memuat...</div>
-  <div class="muted" style="text-align:center">v7</div>
+  <div class="muted" style="text-align:center">v8</div>
 </main>
 
 <script>
@@ -381,7 +381,8 @@ var NET = NETS[NET_KEY];
   async function safety(t, launch) {
     var r = await Promise.all([npm.ownerOf(launch.positionId), t.totalSupply(), t.balanceOf(launch.creator), t.balanceOf(launch.pool)]);
     var supply = BigInt(r[1].toString());
-    var percent = function (v) { return Number(BigInt(v.toString()) * BigInt(10000) / supply) / 100; };
+    // Saldo kecil tapi ada tidak boleh tampil sebagai 0%
+    var percent = function (v) { var n = BigInt(v.toString()), p = Number(n * BigInt(10000) / supply) / 100; return !p && n > BigInt(0) ? 0.001 : p; };
     return { locked: same(r[0], FACTORY), fixed: supply === BigInt('1' + '0'.repeat(27)), creator: percent(r[2]), pool: percent(r[3]), wallet: launch.creator };
   }
   function showSafety(c) {
