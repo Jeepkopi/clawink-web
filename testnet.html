@@ -52,8 +52,9 @@
   <div class="warn">Halaman latihan. Pakai hanya uang tes dan dompet latihan. Kontrak belum diaudit.</div>
 
   <section id="walletbox">
-    <button id="connect">Sambungkan MetaMask</button>
-    <div id="nowallet" class="muted" hidden>Dompet tidak terdeteksi di browser ini. <a id="deeplink" href="#">Buka di aplikasi MetaMask</a></div>
+    <button id="connect">Sambungkan dompet</button>
+    <div id="wallets" hidden></div>
+    <div id="nowallet" class="muted" hidden>Dompet tidak terdeteksi di browser ini. Buka halaman ini dari browser di dalam aplikasi dompetmu, atau <a id="deeplink" href="#">buka di aplikasi MetaMask</a></div>
     <dl>
       <dt>Dompet</dt><dd id="account">belum tersambung</dd>
       <dt>Saldo tes</dt><dd id="ethbal">-</dd>
@@ -133,7 +134,7 @@
   </section>
 
   <div id="status">Memuat...</div>
-  <div class="muted" style="text-align:center">v8</div>
+  <div class="muted" style="text-align:center">v9</div>
 </main>
 
 <script>
@@ -146,9 +147,9 @@ function L(id, en) { return LANG === 'en' ? en : id; }
   var D = {
  "Buat, beli, dan jual token. Pilih jaringan:": "Create, buy, and sell tokens. Choose a network:",
  "Halaman latihan. Pakai hanya uang tes dan dompet latihan. Kontrak belum diaudit.": "Practice page. Use only test money and a practice wallet. The contract has not been audited.",
- "Sambungkan MetaMask": "Connect MetaMask",
- "Dompet tidak terdeteksi di browser ini.": "No wallet detected in this browser.",
- "Buka di aplikasi MetaMask": "Open in the MetaMask app",
+ "Sambungkan dompet": "Connect wallet",
+ "Dompet tidak terdeteksi di browser ini. Buka halaman ini dari browser di dalam aplikasi dompetmu, atau": "No wallet detected in this browser. Open this page in your wallet app's browser, or",
+ "buka di aplikasi MetaMask": "open it in the MetaMask app",
  "Dompet": "Wallet",
  "belum tersambung": "not connected",
  "Saldo tes": "Test balance",
@@ -536,19 +537,19 @@ var NET = NETS[NET_KEY];
   }
 
   async function ensureChain() {
-    var id = await window.ethereum.request({ method: 'eth_chainId' });
+    var id = await eth.request({ method: 'eth_chainId' });
     if (parseInt(id, 16) === CHAIN_ID) return;
     try {
-      await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: CHAIN_HEX }] });
+      await eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: CHAIN_HEX }] });
     } catch (e) {
-      await window.ethereum.request({ method: 'wallet_addEthereumChain', params: [{
+      await eth.request({ method: 'wallet_addEthereumChain', params: [{
         chainId: CHAIN_HEX, chainName: NET.name,
         nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
         rpcUrls: [NET.rpc],
         blockExplorerUrls: [NET.scan]
       }] });
     }
-    id = await window.ethereum.request({ method: 'eth_chainId' });
+    id = await eth.request({ method: 'eth_chainId' });
     if (parseInt(id, 16) !== CHAIN_ID) throw new Error(L('Pindahkan jaringan ke ' + NET.name + ' dulu.', 'Switch the network to ' + NET.name + ' first.'));
   }
 
@@ -572,7 +573,7 @@ var NET = NETS[NET_KEY];
     req.maxFeePerGas = hex((await reader.getGasPrice()).mul(150).div(100));
     req.maxPriorityFeePerGas = '0x0';
     var hash;
-    try { hash = await window.ethereum.request({ method: 'eth_sendTransaction', params: [req] }); }
+    try { hash = await eth.request({ method: 'eth_sendTransaction', params: [req] }); }
     catch (e) { e.stage = L('kirim ke dompet, kode ', 'wallet send, code ') + e.code; throw e; }
     return { hash: hash, wait: async function () {
       var r = await reader.waitForTransaction(hash);
@@ -587,9 +588,9 @@ var NET = NETS[NET_KEY];
     var hash = null;
     try {
       await ensureChain();
-      var signer = new ethers.providers.Web3Provider(window.ethereum, 'any').getSigner();
+      var signer = new ethers.providers.Web3Provider(eth, 'any').getSigner();
       if (!same(await signer.getAddress(), account)) throw new Error(L('Akun dompet berubah. Muat ulang halaman.', 'Wallet account changed. Reload the page.'));
-      say(label + L(': cek lalu konfirmasi di MetaMask...', ': check and confirm in MetaMask...'));
+      say(label + L(': cek lalu konfirmasi di dompetmu...', ': check and confirm in your wallet...'));
       var tx = await work(signer);
       hash = tx.hash;
       say(label + L(': terkirim, menunggu...', ': sent, waiting...'));
@@ -599,7 +600,7 @@ var NET = NETS[NET_KEY];
       else say(label + L(': berhasil. Data belum termuat, ketuk "Muat ulang data".', ': success. Data not loaded yet, tap "Reload data".'));
     } catch (e) {
       if (e.code === 4001 || e.code === 'ACTION_REJECTED') say(label + L(': dibatalkan.', ': cancelled.'));
-      else if (hash) say(label + L(': sudah terkirim tapi hasilnya belum pasti. Jangan diulang dulu, cek riwayat di MetaMask. Hash: ', ': sent, but the result is unconfirmed. Do not repeat yet, check MetaMask history. Hash: ') + hash);
+      else if (hash) say(label + L(': sudah terkirim tapi hasilnya belum pasti. Jangan diulang dulu, cek riwayat di dompetmu. Hash: ', ': sent, but the result is unconfirmed. Do not repeat yet, check your wallet history. Hash: ') + hash);
       else say(label + L(': gagal. ', ': failed. ') + (e.stage ? '(' + e.stage + ') ' : '') + ((e.data && e.data.message) || e.reason || e.message));
     } finally {
       busy = false; buttons();
@@ -637,10 +638,10 @@ var NET = NETS[NET_KEY];
       // Izin hanya sebesar jumlah yang dijual
       var allowed = await new ethers.Contract(address, TOKEN_ABI, reader).allowance(account, ROUTER);
       if (allowed.lt(x)) {
-        say(L('Langkah 1 dari 2: setujui izin jual di MetaMask...', 'Step 1 of 2: approve the sale in MetaMask...'));
+        say(L('Langkah 1 dari 2: setujui izin jual di dompetmu...', 'Step 1 of 2: approve the sale in your wallet...'));
         await (await gas(token, 'approve', [ROUTER, x], 100000)).wait();
         await new Promise(function (ok) { setTimeout(ok, 3000); });
-        say(L('Langkah 2 dari 2: konfirmasi jual di MetaMask...', 'Step 2 of 2: confirm the sale in MetaMask...'));
+        say(L('Langkah 2 dari 2: konfirmasi jual di dompetmu...', 'Step 2 of 2: confirm the sale in your wallet...'));
       }
       var out = await quote(address, WETH, x), min = out.mul(97).div(100);
       if (min.isZero()) throw new Error(L('Jumlahnya terlalu kecil.', 'The amount is too small.'));
@@ -707,17 +708,62 @@ var NET = NETS[NET_KEY];
     if (await refresh()) say(L('Data sudah diperbarui.', 'Data updated.'));
   };
 
-  $('connect').onclick = async function () {
+  // Bisa banyak dompet: tiap dompet memperkenalkan diri lewat standar EIP-6963.
+  // Dompet lama yang tidak mendukungnya tetap terbaca lewat window.ethereum.
+  var found = [], eth = null;
+  window.addEventListener('eip6963:announceProvider', function (e) {
+    var d = e.detail;
+    if (!d || !d.provider || !d.info || found.some(function (w) { return w.provider === d.provider; })) return;
+    found.push({ name: String(d.info.name || 'Wallet').slice(0, 30), provider: d.provider });
+    showWalletState();
+  });
+  function showWalletState() {
+    var any = found.length > 0 || !!window.ethereum;
+    $('connect').hidden = !any;
+    $('nowallet').hidden = any;
+  }
+
+  function onAccounts(provider, list) {
+    if (provider !== eth) return;
+    account = list[0] || null;
+    if (!account) { $('account').textContent = L('belum tersambung', 'not connected'); $('ethbal').textContent = '-'; $('connect').textContent = L('Sambungkan dompet', 'Connect wallet'); }
+    clearToken(); refresh();
+  }
+
+  var listening = [];
+  async function connect(wallet) {
+    $('wallets').hidden = true;
     try {
-      var list = await window.ethereum.request({ method: 'eth_requestAccounts' });
+      var provider = wallet.provider;
+      var list = await provider.request({ method: 'eth_requestAccounts' });
+      eth = provider;
       account = list[0];
+      if (provider.on && listening.indexOf(provider) < 0) {
+        listening.push(provider);
+        provider.on('accountsChanged', function (a) { onAccounts(provider, a); });
+      }
       await ensureChain();
-      $('connect').textContent = L('Tersambung', 'Connected');
+      $('connect').textContent = L('Tersambung', 'Connected') + (wallet.name ? ': ' + wallet.name : '');
       buttons();
       if (await refresh()) say(L('Dompet tersambung.', 'Wallet connected.'));
     } catch (e) {
       say(L('Belum tersambung. ', 'Not connected. ') + (e.message || ''));
     }
+  }
+
+  $('connect').onclick = function () {
+    if (busy) return;
+    if (found.length < 2) return connect(found[0] || { name: '', provider: window.ethereum });
+    var box = $('wallets');
+    box.textContent = '';
+    found.forEach(function (w) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'alt'; b.textContent = w.name;
+      b.onclick = function () { connect(w); };
+      box.appendChild(b);
+    });
+    box.hidden = false;
+    say(L('Pilih dompet.', 'Choose a wallet.'));
   };
 
   $('deeplink').href = 'https://metamask.app.link/dapp/' + location.host + location.pathname + '?chain=' + NET_KEY + (TOKEN_ARG ? '&token=' + TOKEN_ARG : '');
@@ -728,16 +774,8 @@ var NET = NETS[NET_KEY];
     // Info token ditaruh paling atas
     $('walletbox').parentNode.insertBefore($('tokenbox'), $('walletbox'));
   }
-  if (!window.ethereum) {
-    $('connect').hidden = true;
-    $('nowallet').hidden = false;
-  } else if (window.ethereum.on) {
-    window.ethereum.on('accountsChanged', function (a) {
-      account = a[0] || null;
-      if (!account) { $('account').textContent = L('belum tersambung', 'not connected'); $('ethbal').textContent = '-'; $('connect').textContent = L('Sambungkan MetaMask', 'Connect MetaMask'); }
-      clearToken(); refresh();
-    });
-  }
+  showWalletState();
+  window.dispatchEvent(new Event('eip6963:requestProvider'));
 
   refresh().then(function (ok) { if (ok) say(L('Siap.', 'Ready.')); });
 })();
