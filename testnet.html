@@ -30,6 +30,7 @@
   #status{position:sticky;bottom:8px;background:#10201a;border:1px solid #2a5a41;border-radius:10px;padding:12px;font-size:14px;overflow-wrap:anywhere}
   .safety{border-top:1px solid #1b2e23;margin:12px 0;padding-top:12px;font-size:14px}
   .safety div{margin:6px 0}
+  a.appbtn{display:block;text-align:center;text-decoration:none;background:#22e57f;color:#04140b;font-weight:700;border-radius:10px;padding:12px;margin:8px 0}
   [hidden]{display:none!important}
   #lang{width:auto;margin:0;background:transparent;color:#eef7f1;border:1px solid #2a4a37;border-radius:10px;padding:7px 12px;font:700 14px system-ui,sans-serif}
   .top{display:flex;justify-content:space-between;align-items:center}
@@ -54,7 +55,12 @@
   <section id="walletbox">
     <button id="connect">Sambungkan dompet</button>
     <div id="wallets" hidden></div>
-    <div id="nowallet" class="muted" hidden>Dompet tidak terdeteksi di browser ini. Buka halaman ini dari browser di dalam aplikasi dompetmu, atau <a id="deeplink" href="#">buka di aplikasi MetaMask</a></div>
+    <div id="nowallet" hidden>
+      <div class="muted">Buka halaman ini di dalam aplikasi dompetmu, lalu sambungkan di sana.</div>
+      <a id="deeplink" class="appbtn" href="#">Buka di MetaMask</a>
+      <a id="okxlink" class="appbtn" href="#">Buka di OKX Wallet</a>
+      <div class="muted">Dompet lain: salin alamat halaman ini ke browser di dalam aplikasinya.</div>
+    </div>
     <dl>
       <dt>Dompet</dt><dd id="account">belum tersambung</dd>
       <dt>Saldo tes</dt><dd id="ethbal">-</dd>
@@ -134,7 +140,7 @@
   </section>
 
   <div id="status">Memuat...</div>
-  <div class="muted" style="text-align:center">v9</div>
+  <div class="muted" style="text-align:center">v10</div>
 </main>
 
 <script>
@@ -148,8 +154,10 @@ function L(id, en) { return LANG === 'en' ? en : id; }
  "Buat, beli, dan jual token. Pilih jaringan:": "Create, buy, and sell tokens. Choose a network:",
  "Halaman latihan. Pakai hanya uang tes dan dompet latihan. Kontrak belum diaudit.": "Practice page. Use only test money and a practice wallet. The contract has not been audited.",
  "Sambungkan dompet": "Connect wallet",
- "Dompet tidak terdeteksi di browser ini. Buka halaman ini dari browser di dalam aplikasi dompetmu, atau": "No wallet detected in this browser. Open this page in your wallet app's browser, or",
- "buka di aplikasi MetaMask": "open it in the MetaMask app",
+ "Buka halaman ini di dalam aplikasi dompetmu, lalu sambungkan di sana.": "Open this page inside your wallet app, then connect there.",
+ "Buka di MetaMask": "Open in MetaMask",
+ "Buka di OKX Wallet": "Open in OKX Wallet",
+ "Dompet lain: salin alamat halaman ini ke browser di dalam aplikasinya.": "Other wallets: copy this page's address into the browser inside the app.",
  "Dompet": "Wallet",
  "belum tersambung": "not connected",
  "Saldo tes": "Test balance",
@@ -767,6 +775,9 @@ var NET = NETS[NET_KEY];
   };
 
   $('deeplink').href = 'https://metamask.app.link/dapp/' + location.host + location.pathname + '?chain=' + NET_KEY + (TOKEN_ARG ? '&token=' + TOKEN_ARG : '');
+  // Format link OKX dari dokumentasi resminya (web3.okx.com)
+  var pageUrl = 'https://' + location.host + location.pathname + '?chain=' + NET_KEY + (TOKEN_ARG ? '&token=' + TOKEN_ARG : '');
+  $('okxlink').href = 'https://web3.okx.com/download?deeplink=' + encodeURIComponent('okx://wallet/dapp/url?dappUrl=' + encodeURIComponent(pageUrl));
   if (TOKEN_ARG) {
     $('createbox').hidden = true; $('tokens').hidden = true; $('back').hidden = false;
     $('backlink').href = 'home.html?chain=' + NET_KEY;
