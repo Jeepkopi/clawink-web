@@ -33,6 +33,8 @@
   img.avatar{object-fit:cover}
   .token{position:relative}
   [hidden]{display:none!important}
+  #mine{width:100%;background:transparent;color:#7dffb0;border:1px solid #2a4a37;border-radius:12px;padding:12px;margin-top:10px;font:inherit;font-weight:700}
+  #mine.on{background:#22e57f;border-color:#22e57f;color:#04140b}
   .token:active{border-color:#22e57f}
   .token a.open{color:inherit;font-size:16px;font-weight:700;text-decoration:none}
   .token a.open::after{content:"";position:absolute;inset:0;border-radius:14px}
@@ -90,6 +92,8 @@
   <section>
     <h2>Token terbaru</h2>
     <p class="muted" id="count">Memuat...</p>
+    <button id="mine" type="button" hidden>Token saya</button>
+    <p class="muted" id="minemsg" hidden></p>
     <input id="search" type="search" placeholder="Cari nama, simbol, atau alamat" aria-label="Cari nama, simbol, atau alamat" hidden>
     <p class="muted" id="nomatch" hidden>Tidak ada token yang cocok.</p>
     <div class="grid" id="list" style="margin-top:10px"></div>
@@ -135,6 +139,7 @@ function L(id, en) { return LANG === 'en' ? en : id; }
  "Dapat fee": "Earn fees",
  "Fee dibagikan dari kontrak langsung ke dompet pembuat token dan platform.": "Fees are paid from the contract straight to the creator's and the platform's wallets.",
  "Token terbaru": "Latest tokens",
+ "Token saya": "My tokens",
  "Cari nama, simbol, atau alamat": "Search name, symbol, or address",
  "Tidak ada token yang cocok.": "No matching token.",
  "Memuat...": "Loading...",
@@ -250,12 +255,15 @@ var NET = NETS[NET_KEY];
   function filter() {
     var q = search.value.trim().toLowerCase(), shown = 0;
     Array.from(list.children).forEach(function (c) {
-      c.hidden = q !== '' && c.dataset.find.indexOf(q) < 0;
+      var notMine = me ? c.dataset.creator !== me : c.dataset.old === '1';
+      c.hidden = notMine || (q !== '' && c.dataset.find.indexOf(q) < 0);
       if (!c.hidden) shown++;
     });
     nomatch.hidden = !(q && !shown);
   }
   search.oninput = filter;
+  var mine = document.getElementById('mine'), minemsg = document.getElementById('minemsg'), me = null;
+  function say(text) { minemsg.textContent = text; minemsg.hidden = !text; }
   var FACTORY = NET.factory;
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -283,9 +291,12 @@ var NET = NETS[NET_KEY];
         'function symbol() view returns (string)'
       ], reader);
       var r = await Promise.all([t.name(), t.symbol(), box.getInfo(address).catch(function () { return null; }),
-        factory.launches(address).then(function (l) { return marketCap(address, l.pool, NET.weth, reader); }).catch(function () { return null; })]);
+        factory.launches(address).then(async function (l) {
+          return { creator: l.creator, cap: await marketCap(address, l.pool, NET.weth, reader).catch(function () { return null; }) };
+        }).catch(function () { return null; })]);
       var data = r[2], src = data && logoSrc(data.logo);
       var card = el('div', 'card token');
+      card.dataset.creator = r[3] ? String(r[3].creator).toLowerCase() : '';
       card.dataset.find = (r[0] + ' ' + r[1] + ' ' + address).toLowerCase();
       var avatar = el('div', 'avatar', (Array.from(r[1])[0] || '?').toUpperCase());
       avatar.style.background = colors[i % colors.length];
@@ -293,7 +304,7 @@ var NET = NETS[NET_KEY];
       var open = el('a', 'open', r[0] + ' (' + r[1] + ')');
       open.href = 'testnet.html?chain=' + NET_KEY + '&token=' + address;
       info.appendChild(open);
-      if (r[3] !== null) info.appendChild(el('p', '', 'Market cap: ' + short(r[3]) + ' ETH'));
+      if (r[3] && r[3].cap !== null) info.appendChild(el('p', '', 'Market cap: ' + short(r[3].cap) + ' ETH'));
       info.appendChild(el('p', '', address.slice(0, 6) + '...' + address.slice(-4)));
       if (src) { avatar = el('img', 'avatar'); avatar.src = src; avatar.alt = ''; }
       if (data) {
@@ -316,6 +327,44 @@ var NET = NETS[NET_KEY];
     }
     if (n > MAX) count.textContent = total + L(' · menampilkan ' + MAX + ' terbaru', ' · showing the latest ' + MAX);
     if (failed) count.textContent += L(' · sebagian belum termuat, muat ulang halaman', ' · some did not load, reload the page');
+
+    // "Token saya": hanya membaca alamat dompet, tidak ada tanda tangan atau transaksi
+    var olderDone = false;
+    async function loadOlder() {
+      for (var i = end - 1; i >= 0; i--) {
+        var l = await factory.launches(await factory.allTokens(i));
+        if (l.creator.toLowerCase() !== me) continue;
+        var c = await load(i); c.dataset.old = '1'; list.appendChild(c);
+      }
+    }
+    function off() {
+      me = null; olderDone = false; mine.classList.remove('on');
+      Array.from(list.querySelectorAll('[data-old]')).forEach(function (c) { c.remove(); });
+      mine.textContent = L('Token saya', 'My tokens'); say(''); filter();
+    }
+    mine.onclick = async function () {
+      if (me) return off();
+      if (!window.ethereum) return say(L('Buka halaman ini di browser dalam aplikasi dompetmu untuk melihat token buatanmu.', "Open this page in your wallet app's browser to see your tokens."));
+      mine.disabled = true;
+      try {
+        var a = (await window.ethereum.request({ method: 'eth_requestAccounts' }))[0];
+        me = a.toLowerCase();
+        mine.classList.add('on'); mine.textContent = L('Tampilkan semua token', 'Show all tokens');
+        var who = a.slice(0, 6) + '...' + a.slice(-4);
+        say(L('Memuat...', 'Loading...'));
+        filter();
+        if (!olderDone) { await loadOlder(); olderDone = true; }
+        search.hidden = false; filter();
+        var total = Array.from(list.children).filter(function (c) { return c.dataset.creator === me; }).length;
+        say(total ? total + L(' token buatan ', ' tokens created by ') + who : L('Belum ada token buatan ', 'No tokens created by ') + who + L(' di jaringan ini.', ' on this network.'));
+      } catch (e) {
+        off();
+        say(L('Belum bisa memuat token saya. Coba lagi.', 'Could not load your tokens. Try again.'));
+      }
+      mine.disabled = false;
+    };
+    if (window.ethereum && window.ethereum.on) window.ethereum.on('accountsChanged', function () { if (me) off(); });
+    mine.hidden = !n;
   } catch (e) {
     count.textContent = L('Daftar token belum bisa dimuat. Muat ulang halaman.', 'Could not load tokens. Reload the page.');
   }
