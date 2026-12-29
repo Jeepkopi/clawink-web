@@ -141,7 +141,7 @@
   </section>
 
   <div id="status">Memuat...</div>
-  <div class="muted" style="text-align:center">v11</div>
+  <div class="muted" style="text-align:center">v12</div>
 </main>
 
 <script>
@@ -598,13 +598,34 @@ if (NET.coin) (function () {
     if (NET.legacyGas) req.gasPrice = hex(price.mul(120).div(100));
     else { req.maxFeePerGas = hex(price.mul(150).div(100)); req.maxPriorityFeePerGas = '0x0'; }
     var hash;
-    try { hash = await eth.request({ method: 'eth_sendTransaction', params: [req] }); }
+    try { hash = await submit(req); }
     catch (e) { e.stage = L('kirim ke dompet, kode ', 'wallet send, code ') + e.code; throw e; }
     return { hash: hash, wait: async function () {
       var r = await reader.waitForTransaction(hash);
       if (r && r.status === 0) throw new Error(L('Transaksi ditolak kontrak.', 'The contract rejected the transaction.'));
       return r;
     } };
+  }
+
+  // MetaMask HP: jaringan yang baru ditambahkan kadang belum diberi izin akun (kode -32602).
+  // Obatnya: sambungkan ulang sekali, lalu kirim lagi. Permintaan yang ditolak itu belum terkirim.
+  var reconnecting = false;
+  async function submit(req) {
+    var go = function () { return eth.request({ method: 'eth_sendTransaction', params: [req] }); };
+    try { return await go(); }
+    catch (e) {
+      if (e.code !== -32602 || !/Ethereum address/i.test(e.message || '')) throw e;
+      say(L('MetaMask perlu disambungkan ulang. Setujui di dompetmu...', 'MetaMask needs to reconnect. Approve it in your wallet...'));
+      reconnecting = true;
+      try {
+        try { await eth.request({ method: 'wallet_revokePermissions', params: [{ eth_accounts: {} }] }); } catch (x) {}
+        var list = await eth.request({ method: 'eth_requestAccounts' });
+        if (!same(list[0], account)) throw new Error(L('Akun dompet berubah. Muat ulang halaman.', 'Wallet account changed. Reload the page.'));
+        await ensureChain();
+      } finally { reconnecting = false; }
+      say(L('Tersambung ulang. Konfirmasi transaksinya di dompetmu...', 'Reconnected. Confirm the transaction in your wallet...'));
+      return go();
+    }
   }
 
   // Ambil alasan gagal yang paling asli, bukan pesan umum dari pustaka
@@ -755,7 +776,7 @@ if (NET.coin) (function () {
   }
 
   function onAccounts(provider, list) {
-    if (provider !== eth) return;
+    if (provider !== eth || reconnecting) return;
     account = list[0] || null;
     if (!account) { $('account').textContent = L('belum tersambung', 'not connected'); $('ethbal').textContent = '-'; $('connect').textContent = L('Sambungkan dompet', 'Connect wallet'); }
     clearToken(); refresh();
