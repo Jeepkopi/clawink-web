@@ -43,10 +43,10 @@ Website: https://clawink.vercel.app/
 | Base Sepolia | Token info (`ClawInkInfo.sol`) | [`0xf44cCa8Db397B4495395b8E910D2534e17f2C394`](https://sepolia.basescan.org/address/0xf44cCa8Db397B4495395b8E910D2534e17f2C394#code) |
 | Arbitrum Sepolia | Factory (`ClawInkV6.sol`) | [`0x320E974FFD3c3BaC3A714004Ac119783E8097FBA`](https://sepolia.arbiscan.io/address/0x320E974FFD3c3BaC3A714004Ac119783E8097FBA#code) |
 | Arbitrum Sepolia | Token info (`ClawInkInfo.sol`) | [`0xC16a34c9eb0ef1c674116F7D95EcCd8dE1F5527e`](https://sepolia.arbiscan.io/address/0xC16a34c9eb0ef1c674116F7D95EcCd8dE1F5527e#code) |
-| BSC Testnet | Factory (`ClawInkBSC.sol`) | [`0x320E974FFD3c3BaC3A714004Ac119783E8097FBA`](https://testnet.bscscan.com/address/0x320E974FFD3c3BaC3A714004Ac119783E8097FBA) |
-| BSC Testnet | Token info (`ClawInkInfo.sol`) | [`0x4b79DB868B3bf75426dd7DCdEaFe544B39eefE39`](https://testnet.bscscan.com/address/0x4b79DB868B3bf75426dd7DCdEaFe544B39eefE39) |
+| BSC Testnet | Factory (`ClawInkBSC.sol`) | [`0x320E974FFD3c3BaC3A714004Ac119783E8097FBA`](https://testnet.bscscan.com/address/0x320E974FFD3c3BaC3A714004Ac119783E8097FBA#code) |
+| BSC Testnet | Token info (`ClawInkInfo.sol`) | [`0x4b79DB868B3bf75426dd7DCdEaFe544B39eefE39`](https://testnet.bscscan.com/address/0x4b79DB868B3bf75426dd7DCdEaFe544B39eefE39#code) |
 
-Base and Arbitrum contracts are source-verified on their explorers. BSC contracts are not verified yet.
+All contracts in this table are source-verified on their explorers.
 
 `ClawInkV4.sol` is an earlier experiment and is not used by the website. Older contracts from early experiments exist on mainnet. **Do not use them.**
 
