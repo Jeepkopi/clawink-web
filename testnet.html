@@ -49,7 +49,7 @@
   <div class="tag">MULTI-CHAIN TOKEN LAUNCHER</div>
   <div id="back" hidden><a id="backlink" href="home.html">‹ Semua token</a></div>
   <div class="sub">Buat, beli, dan jual token. Pilih jaringan:</div>
-  <select id="net" aria-label="Network"><option value="base">Base Sepolia</option><option value="arb">Arbitrum Sepolia</option></select>
+  <select id="net" aria-label="Network"><option value="base">Base Sepolia</option><option value="arb">Arbitrum Sepolia</option><option value="bsc">BSC Testnet</option></select>
   <div class="warn">Halaman latihan. Pakai hanya uang tes dan dompet latihan. Kontrak belum diaudit.</div>
 
   <section id="walletbox">
@@ -137,10 +137,11 @@
     </dl>
     <button id="collect" class="alt" disabled>Bagikan fee</button>
     <div class="muted">Fee langsung dikirim ke pembuat token dan platform, masing-masing separuh.</div>
+    <div class="muted" data-bsc hidden>PancakeSwap mengambil 0,32% dari tiap transaksi. Sisanya dibagi dua.</div>
   </section>
 
   <div id="status">Memuat...</div>
-  <div class="muted" style="text-align:center">v10</div>
+  <div class="muted" style="text-align:center">v11</div>
 </main>
 
 <script>
@@ -196,6 +197,7 @@ function L(id, en) { return LANG === 'en' ? en : id; }
  "Belum dibagikan (ETH)": "Not yet paid out (ETH)",
  "Belum dibagikan (token)": "Not yet paid out (token)",
  "Bagikan fee": "Pay out fees",
+ "PancakeSwap mengambil 0,32% dari tiap transaksi. Sisanya dibagi dua.": "PancakeSwap keeps 0.32% of each trade. The rest is split in two.",
  "Fee langsung dikirim ke pembuat token dan platform, masing-masing separuh.": "Fees go straight to the token creator and the platform, half each.",
  "Memuat...": "Loading..."
 };
@@ -226,15 +228,29 @@ var NETS = {
   arb: { name: 'Arbitrum Sepolia', id: 421614, hex: '0x66eee', rpc: 'https://sepolia-rollup.arbitrum.io/rpc', scan: 'https://sepolia.arbiscan.io',
     factory: '0x320E974FFD3c3BaC3A714004Ac119783E8097FBA', router: '0x101F443B4d1b059569D643917553c771E1b9663E',
     quoter: '0x2779a0CC1c3e0E44D2542EC3e79e3864Ae93Ef0B', npm: '0x6b2937Bde17889EDCf8fbD8dE31C3C2a70Bc4d65',
-    weth: '0x980B62Da83eFf3D4576C647993b0c1D7faf17c73', info: '0xc16a34c9eb0ef1c674116f7d95eccd8de1f5527e', fixedGas: false }
+    weth: '0x980B62Da83eFf3D4576C647993b0c1D7faf17c73', info: '0xc16a34c9eb0ef1c674116f7d95eccd8de1f5527e', fixedGas: false },
+  bsc: { name: 'BSC Testnet', id: 97, hex: '0x61', rpc: 'https://data-seed-prebsc-1-s1.bnbchain.org:8545', scan: 'https://testnet.bscscan.com',
+    factory: '0x320E974FFD3c3BaC3A714004Ac119783E8097FBA', router: '0x9a489505a00cE272eAa5e07Dba6491314CaE3796',
+    quoter: '0xbC203d7f83677c7ed3F7acEc959963E7F4ECC5C2', npm: '0x427bF5b37357632377eCbEC9de3626C71A5396c1',
+    weth: '0xae13d989daC2f0dEbFf460aC112a837C89BAa7cd', info: null, fixedGas: false,
+    coin: 'tBNB', dex: 'PancakeSwap', half: '0.34', legacyGas: true }
 };
 var NET_KEY = (function () {
-  var q = /[?&]chain=(base|arb)/.exec(location.search);
+  var q = /[?&]chain=(base|arb|bsc)/.exec(location.search);
   var k = q && q[1];
   try { if (k) localStorage.setItem('chain', k); else k = localStorage.getItem('chain'); } catch (e) {}
   return NETS[k] ? k : 'base';
 })();
 var NET = NETS[NET_KEY];
+// Jaringan selain Ethereum punya koin, bursa, dan porsi fee sendiri
+var COIN = NET.coin || 'ETH';
+if (NET.coin) (function () {
+  var fix = function (t) { return t.replace(/\bETH\b/g, COIN).replace(/Uniswap/g, NET.dex).replace(/0([.,])5%/g, function (m, c) { return NET.half.replace('.', c) + '%'; }); };
+  var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), node;
+  while ((node = w.nextNode())) if (node.parentNode.tagName !== 'SCRIPT') node.nodeValue = fix(node.nodeValue);
+  document.querySelectorAll('input[placeholder]').forEach(function (i) { i.placeholder = fix(i.placeholder); });
+  document.querySelectorAll('[data-bsc]').forEach(function (e) { e.hidden = false; });
+})();
 (function () {
   var s = document.getElementById('net');
   s.value = NET_KEY;
@@ -309,8 +325,8 @@ var NET = NETS[NET_KEY];
       var line = document.createElement('div'); line.appendChild(a); box.appendChild(line);
     });
   }
-  var infoBox = new ethers.Contract(NET.info, INFO_ABI, reader);
-  var POOL_ABI = ['function slot0() view returns (uint160, int24, uint16, uint16, uint16, uint8, bool)'];
+  var infoBox = NET.info ? new ethers.Contract(NET.info, INFO_ABI, reader) : { getInfo: async function () { return null; } };
+  var POOL_ABI = ['function slot0() view returns (uint160, int24, uint16, uint16, uint16, uint32, bool)'];
   // Harga dibaca dari pool Uniswap. Hasilnya: nilai seluruh suplai (1 miliar token) dalam wei.
   async function marketCap(token, pool, weth, provider) {
     var s = await new ethers.Contract(pool, POOL_ABI, provider).slot0();
@@ -451,7 +467,7 @@ var NET = NETS[NET_KEY];
         if (seq === quoteSeq) $('buyEst').textContent = L('Perkiraan dapat: ', 'You get about: ') + fmt(out) + ' ' + info.symbol;
       }).catch(function () {});
       if (s) quote(info.address, WETH, s).then(function (out) {
-        if (seq === quoteSeq) $('sellEst').textContent = L('Perkiraan dapat: ', 'You get about: ') + fmt(out) + ' ETH';
+        if (seq === quoteSeq) $('sellEst').textContent = L('Perkiraan dapat: ', 'You get about: ') + fmt(out) + ' ' + COIN;
       }).catch(function () {});
     }, 300);
   }
@@ -467,7 +483,7 @@ var NET = NETS[NET_KEY];
   async function loadWallet() {
     if (!account) return;
     $('account').textContent = account.slice(0, 6) + '...' + account.slice(-4);
-    $('ethbal').textContent = fmt(await reader.getBalance(account)) + ' ETH';
+    $('ethbal').textContent = fmt(await reader.getBalance(account)) + ' ' + COIN;
   }
 
   async function loadToken() {
@@ -491,14 +507,14 @@ var NET = NETS[NET_KEY];
     showInfo(address, r[4], mineToEdit);
     showSafety(r[6]);
     $('addr').textContent = address;
-    $('price').textContent = r[5] === null ? '-' : short(r[5] / BigInt(1000000000)) + ' ETH';
-    $('mcap').textContent = r[5] === null ? '-' : short(r[5]) + ' ETH';
+    $('price').textContent = r[5] === null ? '-' : short(r[5] / BigInt(1000000000)) + ' ' + COIN;
+    $('mcap').textContent = r[5] === null ? '-' : short(r[5]) + ' ' + COIN;
     $('share').disabled = false;
     $('open').href = 'testnet.html?chain=' + NET_KEY + '&token=' + address;
     $('openline').hidden = !!TOKEN_ARG;
     $('mybal').textContent = account ? fmt(r[2]) + ' ' + r[0] : '-';
-    $('reserve').textContent = fmt(r[1]) + ' ETH';
-    $('feeEth').textContent = fmt(feeEth) + ' ETH';
+    $('reserve').textContent = fmt(r[1]) + ' ' + COIN;
+    $('feeEth').textContent = fmt(feeEth) + ' ' + COIN;
     $('feeTok').textContent = fmt(feeTok) + ' ' + r[0];
     estimates(); buttons();
   }
@@ -552,7 +568,7 @@ var NET = NETS[NET_KEY];
     } catch (e) {
       await eth.request({ method: 'wallet_addEthereumChain', params: [{
         chainId: CHAIN_HEX, chainName: NET.name,
-        nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
+        nativeCurrency: { name: NET.coin ? 'BNB' : 'Ether', symbol: COIN, decimals: 18 },
         rpcUrls: [NET.rpc],
         blockExplorerUrls: [NET.scan]
       }] });
@@ -578,8 +594,9 @@ var NET = NETS[NET_KEY];
     var req = { from: account, to: contract.address, data: contract.interface.encodeFunctionData(method, args), gas: hex(o.gasLimit) };
     if (value) req.value = hex(value);
     // Harga gas diberi cadangan 50% supaya tidak ditolak saat harga jaringan naik sedikit
-    req.maxFeePerGas = hex((await reader.getGasPrice()).mul(150).div(100));
-    req.maxPriorityFeePerGas = '0x0';
+    var price = await reader.getGasPrice();
+    if (NET.legacyGas) req.gasPrice = hex(price.mul(120).div(100));
+    else { req.maxFeePerGas = hex(price.mul(150).div(100)); req.maxPriorityFeePerGas = '0x0'; }
     var hash;
     try { hash = await eth.request({ method: 'eth_sendTransaction', params: [req] }); }
     catch (e) { e.stage = L('kirim ke dompet, kode ', 'wallet send, code ') + e.code; throw e; }
@@ -588,6 +605,12 @@ var NET = NETS[NET_KEY];
       if (r && r.status === 0) throw new Error(L('Transaksi ditolak kontrak.', 'The contract rejected the transaction.'));
       return r;
     } };
+  }
+
+  // Ambil alasan gagal yang paling asli, bukan pesan umum dari pustaka
+  function why(e) {
+    var x = e.error || {}, deep = x.error || x;
+    return String(deep.message || (e.data && e.data.message) || e.reason || e.message).slice(0, 220);
   }
 
   async function send(label, work, selectNewest) {
@@ -609,7 +632,7 @@ var NET = NETS[NET_KEY];
     } catch (e) {
       if (e.code === 4001 || e.code === 'ACTION_REJECTED') say(label + L(': dibatalkan.', ': cancelled.'));
       else if (hash) say(label + L(': sudah terkirim tapi hasilnya belum pasti. Jangan diulang dulu, cek riwayat di dompetmu. Hash: ', ': sent, but the result is unconfirmed. Do not repeat yet, check your wallet history. Hash: ') + hash);
-      else say(label + L(': gagal. ', ': failed. ') + (e.stage ? '(' + e.stage + ') ' : '') + ((e.data && e.data.message) || e.reason || e.message));
+      else say(label + L(': gagal. ', ': failed. ') + (e.stage ? '(' + e.stage + ') ' : '') + why(e));
     } finally {
       busy = false; buttons();
     }
@@ -626,7 +649,7 @@ var NET = NETS[NET_KEY];
 
   $('buy').onclick = function () {
     var v = parse($('buyAmt').value);
-    if (!v) return say(L('Isi jumlah ETH, mis. 0.0001', 'Enter an ETH amount, e.g. 0.0001'));
+    if (!v) return say(L('Isi jumlah ' + COIN + ', mis. 0.0001', 'Enter a ' + COIN + ' amount, e.g. 0.0001'));
     var address = info.address;
     send(L('Beli', 'Buy'), async function (signer) {
       var min = (await quote(WETH, address, v)).mul(97).div(100);

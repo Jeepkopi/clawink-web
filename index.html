@@ -69,7 +69,7 @@
     <div class="bigmark"><svg width="92" height="92" viewBox="28 12 144 186" aria-hidden="true"><path d="M100 14c32 46 66 78 66 116a66 66 0 0 1-132 0c0-38 34-70 66-116z" fill="#22e57f"/><path fill="#070b09" d="M84 82c-4 34-14 60-30 84 24-18 38-48 42-80zM112 88c-2 40-12 70-28 98 26-22 42-56 42-94zM140 108c-2 26-10 46-22 66 20-16 32-38 34-62z"/></svg></div>
     <div class="tag">MULTI-CHAIN TOKEN LAUNCHER</div>
     <span class="badge">Mode latihan</span>
-    <div><select id="net" aria-label="Network"><option value="base">Base Sepolia</option><option value="arb">Arbitrum Sepolia</option></select></div>
+    <div><select id="net" aria-label="Network"><option value="base">Base Sepolia</option><option value="arb">Arbitrum Sepolia</option><option value="bsc">BSC Testnet</option></select></div>
     <h1>Bikin tokenmu,<br><span>dapat bagianmu</span></h1>
     <p>Buat token dalam hitungan menit. Setiap kali token itu dibeli atau dijual, pembuatnya ikut mendapat fee.</p>
     <div class="cta">
@@ -106,6 +106,7 @@
       <div class="card"><div class="fee">0,5%</div><p>untuk pembuat token.</p></div>
       <div class="card"><div class="fee">0,5%</div><p>untuk platform ClawInk.</p></div>
     </div>
+    <p class="muted" data-bsc hidden>Di BSC, PancakeSwap mengambil 0,32% dari tiap transaksi.</p>
   </section>
 
   <section>
@@ -148,6 +149,7 @@ function L(id, en) { return LANG === 'en' ? en : id; }
  "0,5%": "0.5%",
  "untuk pembuat token.": "to the token creator.",
  "untuk platform ClawInk.": "to the ClawInk platform.",
+ "Di BSC, PancakeSwap mengambil 0,32% dari tiap transaksi.": "On BSC, PancakeSwap keeps 0.32% of each trade.",
  "Sebelum mencoba": "Before you try",
  "Ini versi latihan dengan uang tes. Kontrak belum diaudit. Siapa pun bisa membuat token dengan nama apa saja, jadi nama yang mirip merek atau orang terkenal tidak berarti resmi. Harga token bisa turun tajam. Jangan pernah membagikan 12 kata pemulihan atau private key.": "This is a practice version using test money. The contract has not been audited. Anyone can create a token with any name, so a name resembling a brand or a famous person does not make it official. Token prices can drop sharply. Never share your recovery phrase or private key.",
  "ClawInk · percobaan di testnet": "ClawInk · testnet experiment"
@@ -179,15 +181,29 @@ var NETS = {
   arb: { name: 'Arbitrum Sepolia', id: 421614, hex: '0x66eee', rpc: 'https://sepolia-rollup.arbitrum.io/rpc', scan: 'https://sepolia.arbiscan.io',
     factory: '0x320E974FFD3c3BaC3A714004Ac119783E8097FBA', router: '0x101F443B4d1b059569D643917553c771E1b9663E',
     quoter: '0x2779a0CC1c3e0E44D2542EC3e79e3864Ae93Ef0B', npm: '0x6b2937Bde17889EDCf8fbD8dE31C3C2a70Bc4d65',
-    weth: '0x980B62Da83eFf3D4576C647993b0c1D7faf17c73', info: '0xc16a34c9eb0ef1c674116f7d95eccd8de1f5527e', fixedGas: false }
+    weth: '0x980B62Da83eFf3D4576C647993b0c1D7faf17c73', info: '0xc16a34c9eb0ef1c674116f7d95eccd8de1f5527e', fixedGas: false },
+  bsc: { name: 'BSC Testnet', id: 97, hex: '0x61', rpc: 'https://data-seed-prebsc-1-s1.bnbchain.org:8545', scan: 'https://testnet.bscscan.com',
+    factory: '0x320E974FFD3c3BaC3A714004Ac119783E8097FBA', router: '0x9a489505a00cE272eAa5e07Dba6491314CaE3796',
+    quoter: '0xbC203d7f83677c7ed3F7acEc959963E7F4ECC5C2', npm: '0x427bF5b37357632377eCbEC9de3626C71A5396c1',
+    weth: '0xae13d989daC2f0dEbFf460aC112a837C89BAa7cd', info: null, fixedGas: false,
+    coin: 'tBNB', dex: 'PancakeSwap', half: '0.34', legacyGas: true }
 };
 var NET_KEY = (function () {
-  var q = /[?&]chain=(base|arb)/.exec(location.search);
+  var q = /[?&]chain=(base|arb|bsc)/.exec(location.search);
   var k = q && q[1];
   try { if (k) localStorage.setItem('chain', k); else k = localStorage.getItem('chain'); } catch (e) {}
   return NETS[k] ? k : 'base';
 })();
 var NET = NETS[NET_KEY];
+// Jaringan selain Ethereum punya koin, bursa, dan porsi fee sendiri
+var COIN = NET.coin || 'ETH';
+if (NET.coin) (function () {
+  var fix = function (t) { return t.replace(/\bETH\b/g, COIN).replace(/Uniswap/g, NET.dex).replace(/0([.,])5%/g, function (m, c) { return NET.half.replace('.', c) + '%'; }); };
+  var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), node;
+  while ((node = w.nextNode())) if (node.parentNode.tagName !== 'SCRIPT') node.nodeValue = fix(node.nodeValue);
+  document.querySelectorAll('input[placeholder]').forEach(function (i) { i.placeholder = fix(i.placeholder); });
+  document.querySelectorAll('[data-bsc]').forEach(function (e) { e.hidden = false; });
+})();
 (function () {
   var s = document.getElementById('net');
   s.value = NET_KEY;
@@ -235,7 +251,7 @@ var NET = NETS[NET_KEY];
   }
   var count = document.getElementById('count'), list = document.getElementById('list');
   var search = document.getElementById('search'), nomatch = document.getElementById('nomatch');
-  var POOL_ABI = ['function slot0() view returns (uint160, int24, uint16, uint16, uint16, uint8, bool)'];
+  var POOL_ABI = ['function slot0() view returns (uint160, int24, uint16, uint16, uint16, uint32, bool)'];
   // Harga dibaca dari pool Uniswap. Hasilnya: nilai seluruh suplai (1 miliar token) dalam wei.
   async function marketCap(token, pool, weth, provider) {
     var s = await new ethers.Contract(pool, POOL_ABI, provider).slot0();
@@ -283,7 +299,7 @@ var NET = NETS[NET_KEY];
     var MAX = 30;
     count.textContent = total;
     var colors = ['#22e57f', '#7dffb0', '#0fae62', '#a8f07a', '#3fd9b0'];
-    var box = new ethers.Contract(NET.info, INFO_ABI, reader);
+    var box = NET.info ? new ethers.Contract(NET.info, INFO_ABI, reader) : { getInfo: async function () { return null; } };
     var load = async function (i) {
       var address = await factory.allTokens(i);
       var t = new ethers.Contract(address, [
@@ -304,7 +320,7 @@ var NET = NETS[NET_KEY];
       var open = el('a', 'open', r[0] + ' (' + r[1] + ')');
       open.href = 'testnet.html?chain=' + NET_KEY + '&token=' + address;
       info.appendChild(open);
-      if (r[3] && r[3].cap !== null) info.appendChild(el('p', '', 'Market cap: ' + short(r[3].cap) + ' ETH'));
+      if (r[3] && r[3].cap !== null) info.appendChild(el('p', '', 'Market cap: ' + short(r[3].cap) + ' ' + COIN));
       info.appendChild(el('p', '', address.slice(0, 6) + '...' + address.slice(-4)));
       if (src) { avatar = el('img', 'avatar'); avatar.src = src; avatar.alt = ''; }
       if (data) {
