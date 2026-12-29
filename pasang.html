@@ -18,7 +18,7 @@
 </head>
 <body>
 <h1>Pasang Uniswap v3 di Robinhood Testnet</h1>
-<p class="muted">Khusus latihan, pakai dompet Latihan dan ETH mainan. Kode diambil dari paket resmi Uniswap. Ketuk satu per satu dari atas. v2</p>
+<p class="muted">Khusus latihan, pakai dompet Latihan dan ETH mainan. Kode diambil dari paket resmi Uniswap. Ketuk satu per satu dari atas. v3</p>
 
 <div class="card">
   <b>Langkah 0: Cek bahan</b>
@@ -58,7 +58,9 @@
     { key: 'factory', title: '2. Pabrik pasar (Factory)', args: function () { return []; } },
     { key: 'npm', title: '3. Pengelola likuiditas', args: function (a) { return [a.factory, a.weth, ZERO]; }, need: ['factory', 'weth'] },
     { key: 'router', title: '4. Jalur beli-jual (Router)', args: function (a) { return [ZERO, a.factory, a.npm, a.weth]; }, need: ['factory', 'npm', 'weth'] },
-    { key: 'quoter', title: '5. Penghitung harga (Quoter)', args: function (a) { return [a.factory, a.weth]; }, need: ['factory', 'weth'] }
+    { key: 'quoter', title: '5. Penghitung harga (Quoter)', args: function (a) { return [a.factory, a.weth]; }, need: ['factory', 'weth'] },
+    { key: 'claw', title: '6. Pabrik token ClawInk', args: function (a) { return [a.npm, a.weth]; }, need: ['npm', 'weth', 'router', 'quoter'] },
+    { key: 'info', title: '7. Info token ClawInk', args: function (a) { return [a.claw]; }, need: ['claw'] }
   ];
   var $ = function (id) { return document.getElementById(id); };
   var say = function (t) { $('status').textContent = t; };
@@ -74,6 +76,32 @@
     var j = await r.json();
     if (j.error) throw new Error(j.error.message);
     return j.result;
+  }
+
+  // Kontrak ClawInk disusun di HP dari file di GitHub, dengan pengaturan yang sama seperti di jaringan lain
+  var SOLC = 'https://binaries.soliditylang.org/bin/soljson-v0.8.34+commit.80d5c536.js';
+  var REPO = 'https://raw.githubusercontent.com/Jeepkopi/clawink-web/main/';
+  var SOURCES = { claw: ['ClawInkV6.sol', 'ClawInkFactory'], info: ['ClawInkInfo.sol', 'ClawInkInfo'] };
+  async function compile(key) {
+    var file = SOURCES[key][0], r = await fetch(REPO + file);
+    if (!r.ok) throw new Error(file + ' tidak bisa diunduh (' + r.status + ').');
+    var input = { language: 'Solidity', sources: {}, settings: { optimizer: { enabled: false, runs: 200 }, outputSelection: { '*': { '*': ['evm.bytecode.object'] } } } };
+    input.sources[file] = { content: await r.text() };
+    var src = 'onmessage=function(e){try{importScripts(e.data.url);var c=self.Module.cwrap("solidity_compile","string",["string","number","number"]);postMessage({out:c(e.data.input,0,0)})}catch(x){postMessage({err:String(x)})}}';
+    var w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+    var out = await new Promise(function (ok, fail) {
+      var t = setTimeout(function () { fail(new Error('Penyusunan terlalu lama.')); }, 180000);
+      w.onmessage = function (e) { clearTimeout(t); e.data.err ? fail(new Error(e.data.err)) : ok(JSON.parse(e.data.out)); };
+      w.onerror = function (e) { clearTimeout(t); fail(new Error(e.message || 'Penyusun gagal dimuat.')); };
+      w.postMessage({ url: SOLC, input: JSON.stringify(input) });
+    });
+    w.terminate();
+    var bad = (out.errors || []).filter(function (x) { return x.severity === 'error'; })[0];
+    if (bad) throw new Error(bad.formattedMessage || bad.message);
+    var names = Object.keys((out.contracts || {})[file] || {});
+    var name = names.indexOf(SOURCES[key][1]) >= 0 ? SOURCES[key][1] : null;
+    if (!name) throw new Error('Kontrak ' + SOURCES[key][1] + ' tidak ada di ' + file + ' (ada: ' + names.join(', ') + ').');
+    return (code[key] = '0x' + out.contracts[file][name].evm.bytecode.object);
   }
 
   // Unduh kode resmi lalu pastikan isinya saling cocok sebelum dipakai
@@ -185,7 +213,8 @@
       else {
         say('Mengunduh bahan...');
         var args = s.args(store.addr).map(function (a) { return a.slice(2).toLowerCase().padStart(64, '0'); }).join('');
-        var data = (await load(s.key)) + args;
+        if (SOURCES[s.key]) say('Menyusun kontrak di HP, bisa 1 sampai 2 menit. Jangan tutup halaman...');
+        var data = (code[s.key] || (SOURCES[s.key] ? await compile(s.key) : await load(s.key))) + args;
         await onChain();
         say('Menghitung biaya...');
         var gas = BigInt(await rpc('eth_estimateGas', [{ from: account, data: data }]));
