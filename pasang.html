@@ -18,7 +18,7 @@
 </head>
 <body>
 <h1>Pasang Uniswap v3 di Robinhood Testnet</h1>
-<p class="muted">Khusus latihan, pakai dompet Latihan dan ETH mainan. Kode diambil dari paket resmi Uniswap. Ketuk satu per satu dari atas. v1</p>
+<p class="muted">Khusus latihan, pakai dompet Latihan dan ETH mainan. Kode diambil dari paket resmi Uniswap. Ketuk satu per satu dari atas. v2</p>
 
 <div class="card">
   <b>Langkah 0: Cek bahan</b>
@@ -81,7 +81,10 @@
     if (code[key]) return code[key];
     var r = await fetch(CDN + FILES[key]);
     if (!r.ok) throw new Error('Bahan "' + key + '" tidak bisa diunduh (' + r.status + ').');
-    var b = String((await r.json()).bytecode || '').toLowerCase();
+    var j = await r.json();
+    // Paket lama menaruh kode di tempat lain atau tanpa awalan 0x
+    var b = String(j.bytecode || (j.evm && j.evm.bytecode && j.evm.bytecode.object) || '').toLowerCase();
+    if (b && b.slice(0, 2) !== '0x') b = '0x' + b;
     if (!/^0x([0-9a-f]{2})+$/.test(b)) throw new Error('Bahan "' + key + '" rusak.');
     var good = true;
     if (key === 'weth') good = b.indexOf('d0e30db0') > 0 && b.indexOf('2e1a7d4d') > 0;
