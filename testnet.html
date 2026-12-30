@@ -143,7 +143,7 @@
   </section>
 
   <div id="status">Memuat...</div>
-  <div class="muted" style="text-align:center">v17</div>
+  <div class="muted" style="text-align:center">v18</div>
 </main>
 
 <script>
@@ -802,6 +802,7 @@ if (NET.coin) (function () {
       }
       await ensureChain();
       $('connect').textContent = L('Tersambung', 'Connected') + (wallet.name ? ': ' + wallet.name : '');
+      $('nowallet').hidden = true;
       buttons();
       if (await refresh()) say(L('Dompet tersambung.', 'Wallet connected.'));
     } catch (e) {

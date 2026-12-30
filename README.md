@@ -33,6 +33,7 @@ Website: https://clawink.vercel.app/
 - Optional logo, description, and social links, stored on-chain and editable only by the creator
 - Safety check read from the blockchain: locked liquidity, fixed supply, creator wallet balance
 - Wallet connection for injected wallets (tested with MetaMask on all four networks and OKX Wallet on Arbitrum Sepolia)
+- WalletConnect, to connect from a regular mobile browser (tested with MetaMask on BSC Testnet)
 - English and Indonesian
 
 ## Contracts
@@ -73,7 +74,6 @@ We did not find an official Uniswap v3 deployment on this testnet, so we deploye
 ## Planned
 
 - Launch protection: a maximum of 2% of supply per wallet during the first 5 minutes, on buys and transfers. Selling stays unrestricted. **Not built yet.** It will slow down hoarding, but cannot stop someone who uses many wallets.
-- WalletConnect, to connect from a regular mobile browser
 - A security audit before any mainnet launch
 
 ## Built with
