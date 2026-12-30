@@ -133,7 +133,7 @@
   <button id="tabmore" type="button"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h.01M12 12h.01M18 12h.01"/></svg><span data-t="more"></span></button>
 </nav>
 
-<div class="sheet" id="langsheet" hidden><div><b data-t="pick"></b><div id="langs"></div><p class="muted" data-t="note"></p></div></div>
+<div class="sheet" id="langsheet" hidden><div><b data-t="pick"></b><div id="langs"></div></div></div>
 <div class="sheet" id="moresheet" hidden><div><b data-t="more"></b><a href="#cara" data-t="how"></a><a href="#fee" data-t="fees"></a><a href="#aman" data-t="before"></a><button type="button" id="morelang">🌐 <span data-t="pick"></span></button></div></div>
 
 <script>
@@ -763,6 +763,7 @@ function t(key, v) {
     };
     if (window.ethereum && window.ethereum.on) window.ethereum.on('accountsChanged', function () { if (me) off(); });
     mine.hidden = !n;
+    if (location.hash === '#mine') { document.getElementById('tokens').scrollIntoView(); mine.onclick(); }
   } catch (e) {
     count.textContent = t('listfail'); document.getElementById('statn').textContent = '-';
   }

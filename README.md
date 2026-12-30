@@ -34,7 +34,7 @@ Website: https://clawink.vercel.app/
 - Safety check read from the blockchain: locked liquidity, fixed supply, creator wallet balance
 - Wallet connection for injected wallets (tested with MetaMask on all four networks and OKX Wallet on Arbitrum Sepolia)
 - WalletConnect, to connect from a regular mobile browser (tested with MetaMask on BSC Testnet)
-- English and Indonesian
+- Five languages: Indonesian, English, Chinese, Spanish, Vietnamese (the last three have not been checked by native speakers)
 
 ## Contracts
 
