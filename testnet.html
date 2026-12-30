@@ -143,7 +143,7 @@
   </section>
 
   <div id="status">Memuat...</div>
-  <div class="muted" style="text-align:center">v15</div>
+  <div class="muted" style="text-align:center">v16</div>
 </main>
 
 <script>
@@ -826,21 +826,22 @@ if (NET.coin) (function () {
 
   // WalletConnect: untuk konek dari browser biasa. Pustakanya baru diunduh saat tombol diketuk.
   var WC_ID = '319a885b1125ac608f73f2d4adcaaf4a';
-  var WC_SRC = ['https://cdn.jsdelivr.net/npm/@walletconnect/ethereum-provider@2.17.0/dist/index.umd.js',
-                'https://unpkg.com/@walletconnect/ethereum-provider@2.17.0/dist/index.umd.js',
-                'https://cdn.jsdelivr.net/npm/@walletconnect/ethereum-provider@2.11.0/dist/index.umd.js'];
+  // Paket ini berbentuk modul, jadi diambil lewat import() dari layanan yang membungkusnya untuk browser
+  var WC_SRC = ['https://cdn.jsdelivr.net/npm/@walletconnect/ethereum-provider@2.17.0/+esm',
+                'https://esm.sh/@walletconnect/ethereum-provider@2.17.0',
+                'https://esm.sh/@walletconnect/ethereum-provider@2.21.1?bundle'];
   var wc = null;
-  function wcLib() { var m = window['@walletconnect/ethereum-provider']; return m && (m.EthereumProvider || m.default); }
   async function loadWc() {
-    for (var i = 0; i < WC_SRC.length && !wcLib(); i++) {
-      await new Promise(function (done) {
-        var t = document.createElement('script');
-        t.src = WC_SRC[i]; t.onload = done; t.onerror = done;
-        document.head.appendChild(t);
-      });
+    var last = '';
+    for (var i = 0; i < WC_SRC.length; i++) {
+      try {
+        var m = await import(WC_SRC[i]);
+        var lib = m.EthereumProvider || (m.default && (m.default.EthereumProvider || m.default));
+        if (lib && lib.init) return lib;
+        last = 'isi tidak dikenali';
+      } catch (e) { last = String(e.message || e); }
     }
-    if (!wcLib()) throw new Error(L('Pustaka WalletConnect tidak bisa diunduh.', 'Could not download the WalletConnect library.'));
-    return wcLib();
+    throw new Error(L('Pustaka WalletConnect tidak bisa diunduh. ', 'Could not download the WalletConnect library. ') + last.slice(0, 120));
   }
   function wcLinks(uri) {
     var box = $('wcbox'); box.textContent = '';
