@@ -46,10 +46,10 @@ Website: https://clawink.vercel.app/
 | Arbitrum Sepolia | Token info (`ClawInkInfo.sol`) | [`0xC16a34c9eb0ef1c674116F7D95EcCd8dE1F5527e`](https://sepolia.arbiscan.io/address/0xC16a34c9eb0ef1c674116F7D95EcCd8dE1F5527e#code) |
 | BSC Testnet | Factory (`ClawInkBSC.sol`) | [`0x320E974FFD3c3BaC3A714004Ac119783E8097FBA`](https://testnet.bscscan.com/address/0x320E974FFD3c3BaC3A714004Ac119783E8097FBA#code) |
 | BSC Testnet | Token info (`ClawInkInfo.sol`) | [`0x4b79DB868B3bf75426dd7DCdEaFe544B39eefE39`](https://testnet.bscscan.com/address/0x4b79DB868B3bf75426dd7DCdEaFe544B39eefE39#code) |
-| Robinhood Testnet | Factory (`ClawInkV6.sol`) | [`0x9c57d3d02688d62b02e64f89a4fbeffe7403346e`](https://explorer.testnet.chain.robinhood.com/address/0x9c57d3d02688d62b02e64f89a4fbeffe7403346e) |
-| Robinhood Testnet | Token info (`ClawInkInfo.sol`) | [`0xc16a34c9eb0ef1c674116f7d95eccd8de1f5527e`](https://explorer.testnet.chain.robinhood.com/address/0xc16a34c9eb0ef1c674116f7d95eccd8de1f5527e) |
+| Robinhood Testnet | Factory (`ClawInkV6.sol`) | [`0x9c57d3d02688d62b02e64f89a4fbeffe7403346e`](https://explorer.testnet.chain.robinhood.com/address/0x9c57d3d02688d62b02e64f89a4fbeffe7403346e?tab=contract) |
+| Robinhood Testnet | Token info (`ClawInkInfo.sol`) | [`0xc16a34c9eb0ef1c674116f7d95eccd8de1f5527e`](https://explorer.testnet.chain.robinhood.com/address/0xc16a34c9eb0ef1c674116f7d95eccd8de1f5527e?tab=contract) |
 
-Base, Arbitrum, and BSC contracts are source-verified on their explorers. The Robinhood contracts have not been verified by us yet.
+The ClawInk factory and token info contracts are source-verified on the explorers of all four testnets.
 
 ### Uniswap v3 on Robinhood testnet
 
