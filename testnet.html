@@ -55,6 +55,8 @@
   <section id="walletbox">
     <button id="connect">Sambungkan dompet</button>
     <div id="wallets" hidden></div>
+    <button id="wcbtn" type="button" class="alt">WalletConnect</button>
+    <div id="wcbox" hidden></div>
     <div id="nowallet" hidden>
       <div class="muted">Buka halaman ini di dalam aplikasi dompetmu, lalu sambungkan di sana.</div>
       <a id="deeplink" class="appbtn" href="#">Buka di MetaMask</a>
@@ -141,7 +143,7 @@
   </section>
 
   <div id="status">Memuat...</div>
-  <div class="muted" style="text-align:center">v14</div>
+  <div class="muted" style="text-align:center">v15</div>
 </main>
 
 <script>
@@ -820,6 +822,63 @@ if (NET.coin) (function () {
     });
     box.hidden = false;
     say(L('Pilih dompet.', 'Choose a wallet.'));
+  };
+
+  // WalletConnect: untuk konek dari browser biasa. Pustakanya baru diunduh saat tombol diketuk.
+  var WC_ID = '319a885b1125ac608f73f2d4adcaaf4a';
+  var WC_SRC = ['https://cdn.jsdelivr.net/npm/@walletconnect/ethereum-provider@2.17.0/dist/index.umd.js',
+                'https://unpkg.com/@walletconnect/ethereum-provider@2.17.0/dist/index.umd.js',
+                'https://cdn.jsdelivr.net/npm/@walletconnect/ethereum-provider@2.11.0/dist/index.umd.js'];
+  var wc = null;
+  function wcLib() { var m = window['@walletconnect/ethereum-provider']; return m && (m.EthereumProvider || m.default); }
+  async function loadWc() {
+    for (var i = 0; i < WC_SRC.length && !wcLib(); i++) {
+      await new Promise(function (done) {
+        var t = document.createElement('script');
+        t.src = WC_SRC[i]; t.onload = done; t.onerror = done;
+        document.head.appendChild(t);
+      });
+    }
+    if (!wcLib()) throw new Error(L('Pustaka WalletConnect tidak bisa diunduh.', 'Could not download the WalletConnect library.'));
+    return wcLib();
+  }
+  function wcLinks(uri) {
+    var box = $('wcbox'); box.textContent = '';
+    var enc = encodeURIComponent(uri);
+    [['MetaMask', 'https://metamask.app.link/wc?uri=' + enc], ['OKX Wallet', 'okx://main/wc?uri=' + enc],
+     [L('Dompet lain', 'Other wallet'), uri]].forEach(function (x) {
+      var a = document.createElement('a'); a.className = 'appbtn'; a.textContent = x[0]; a.href = x[1];
+      box.appendChild(a);
+    });
+    var c = document.createElement('button'); c.type = 'button'; c.className = 'alt';
+    c.textContent = L('Salin kode sambungan', 'Copy connection code');
+    c.onclick = function () {
+      navigator.clipboard.writeText(uri).then(function () { say(L('Kode tersalin. Tempel di menu WalletConnect dompetmu.', 'Copied. Paste it in your wallet\'s WalletConnect menu.')); },
+        function () { say(L('Tidak bisa menyalin.', 'Could not copy.')); });
+    };
+    box.appendChild(c); box.hidden = false;
+    say(L('Pilih dompetmu, setujui di sana, lalu kembali ke halaman ini.', 'Pick your wallet, approve there, then come back to this page.'));
+  }
+  $('wcbtn').onclick = async function () {
+    if (busy) return;
+    $('wcbtn').disabled = true;
+    try {
+      say(L('Menyiapkan WalletConnect...', 'Preparing WalletConnect...'));
+      if (!wc) {
+        var rpcMap = {}; rpcMap[CHAIN_ID] = NET.rpc;
+        var made = await (await loadWc()).init({ projectId: WC_ID, optionalChains: [CHAIN_ID], rpcMap: rpcMap, showQrModal: false,
+          metadata: { name: 'ClawInk', description: 'Multi-chain token launcher (testnet)', url: location.origin, icons: [] } });
+        made.on('display_uri', wcLinks);
+        made.on('disconnect', function () { onAccounts(made, []); });
+        wc = made;
+      }
+      if (!wc.session) await wc.connect();
+      $('wcbox').hidden = true;
+      await connect({ name: 'WalletConnect', provider: wc });
+    } catch (e) {
+      $('wcbox').hidden = true;
+      say(L('WalletConnect belum tersambung. ', 'WalletConnect not connected. ') + String(e.message || e).slice(0, 200));
+    } finally { $('wcbtn').disabled = false; }
   };
 
   $('deeplink').href = 'https://metamask.app.link/dapp/' + location.host + location.pathname + '?chain=' + NET_KEY + (TOKEN_ARG ? '&token=' + TOKEN_ARG : '');
