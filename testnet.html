@@ -143,12 +143,12 @@
   </section>
 
   <div id="status">Memuat...</div>
-  <div class="muted" style="text-align:center">v19</div>
+  <div class="muted" style="text-align:center">v20</div>
 </main>
 
 <script>
 var LANG = (function () {
-  try { var s = localStorage.getItem('lang'); if (s) return s; } catch (e) {}
+  try { var s = localStorage.getItem('lang'); if (s) return s === 'id' ? 'id' : 'en'; } catch (e) {}
   return /^(id|ms)/i.test(navigator.language || '') ? 'id' : 'en';
 })();
 function L(id, en) { return LANG === 'en' ? en : id; }
