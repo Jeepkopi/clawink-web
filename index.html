@@ -69,7 +69,7 @@
     <div class="bigmark"><svg width="92" height="92" viewBox="28 12 144 186" aria-hidden="true"><path d="M100 14c32 46 66 78 66 116a66 66 0 0 1-132 0c0-38 34-70 66-116z" fill="#22e57f"/><path fill="#070b09" d="M84 82c-4 34-14 60-30 84 24-18 38-48 42-80zM112 88c-2 40-12 70-28 98 26-22 42-56 42-94zM140 108c-2 26-10 46-22 66 20-16 32-38 34-62z"/></svg></div>
     <div class="tag">MULTI-CHAIN TOKEN LAUNCHER</div>
     <span class="badge">Mode latihan</span>
-    <div><select id="net" aria-label="Network"><option value="base">Base Sepolia</option><option value="arb">Arbitrum Sepolia</option><option value="bsc">BSC Testnet</option></select></div>
+    <div><select id="net" aria-label="Network"><option value="base">Base Sepolia</option><option value="arb">Arbitrum Sepolia</option><option value="bsc">BSC Testnet</option><option value="rh">Robinhood Testnet</option></select></div>
     <h1>Bikin tokenmu,<br><span>dapat bagianmu</span></h1>
     <p>Buat token dalam hitungan menit. Setiap kali token itu dibeli atau dijual, pembuatnya ikut mendapat fee.</p>
     <div class="cta">
@@ -186,10 +186,14 @@ var NETS = {
     factory: '0x320E974FFD3c3BaC3A714004Ac119783E8097FBA', router: '0x9a489505a00cE272eAa5e07Dba6491314CaE3796',
     quoter: '0xbC203d7f83677c7ed3F7acEc959963E7F4ECC5C2', npm: '0x427bF5b37357632377eCbEC9de3626C71A5396c1',
     weth: '0xae13d989daC2f0dEbFf460aC112a837C89BAa7cd', info: '0x4b79DB868B3bf75426dd7DCdEaFe544B39eefE39', fixedGas: false,
-    coin: 'tBNB', dex: 'PancakeSwap', half: '0.34', legacyGas: true }
+    coin: 'tBNB', dex: 'PancakeSwap', half: '0.34', legacyGas: true },
+  rh: { name: 'Robinhood Testnet', id: 46630, hex: '0xb626', rpc: 'https://rpc.testnet.chain.robinhood.com', scan: 'https://explorer.testnet.chain.robinhood.com',
+    factory: '0x9c57d3d02688d62b02e64f89a4fbeffe7403346e', router: '0x63c32f022f1622777106f23cc281a214ecb1e56d',
+    quoter: '0x7855c89a9a4477941f3284a6b9d792d860abe4f6', npm: '0x3f0214331af62718b4072e3576da46694e62b7cc',
+    weth: '0x320e974ffd3c3bac3a714004ac119783e8097fba', info: '0xc16a34c9eb0ef1c674116f7d95eccd8de1f5527e', fixedGas: false, legacyGas: true }
 };
 var NET_KEY = (function () {
-  var q = /[?&]chain=(base|arb|bsc)/.exec(location.search);
+  var q = /[?&]chain=(base|arb|bsc|rh)/.exec(location.search);
   var k = q && q[1];
   try { if (k) localStorage.setItem('chain', k); else k = localStorage.getItem('chain'); } catch (e) {}
   return NETS[k] ? k : 'base';
