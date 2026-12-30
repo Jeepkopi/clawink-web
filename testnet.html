@@ -143,7 +143,7 @@
   </section>
 
   <div id="status">Memuat...</div>
-  <div class="muted" style="text-align:center">v16</div>
+  <div class="muted" style="text-align:center">v17</div>
 </main>
 
 <script>
@@ -843,6 +843,19 @@ if (NET.coin) (function () {
     }
     throw new Error(L('Pustaka WalletConnect tidak bisa diunduh. ', 'Could not download the WalletConnect library. ') + last.slice(0, 120));
   }
+  // Lewat WalletConnect, jaringan ditentukan di tiap permintaan. Jadi kita pakai perantara
+  // yang selalu menyebut jaringan halaman ini, bukan menebak jaringan yang sedang aktif di dompet.
+  var wcp = null;
+  function wcAdapter(address) {
+    var chain = 'eip155:' + CHAIN_ID;
+    return { on: function () {}, request: function (a) {
+      if (a.method === 'eth_chainId') return Promise.resolve(CHAIN_HEX);
+      if (a.method === 'eth_accounts' || a.method === 'eth_requestAccounts') return Promise.resolve([address]);
+      if (a.method === 'eth_sendTransaction') say(L('Buka aplikasi dompetmu untuk konfirmasi, lalu kembali ke sini.', 'Open your wallet app to confirm, then come back here.'));
+      return wc.signer ? wc.signer.request(a, chain) : wc.request(a);
+    } };
+  }
+
   function wcLinks(uri) {
     var box = $('wcbox'); box.textContent = '';
     var enc = encodeURIComponent(uri);
@@ -870,12 +883,23 @@ if (NET.coin) (function () {
         var made = await (await loadWc()).init({ projectId: WC_ID, optionalChains: [CHAIN_ID], rpcMap: rpcMap, showQrModal: false,
           metadata: { name: 'ClawInk', description: 'Multi-chain token launcher (testnet)', url: location.origin, icons: [] } });
         made.on('display_uri', wcLinks);
-        made.on('disconnect', function () { onAccounts(made, []); });
+        made.on('disconnect', function () { onAccounts(wcp, []); });
         wc = made;
       }
       if (!wc.session) await wc.connect();
       $('wcbox').hidden = true;
-      await connect({ name: 'WalletConnect', provider: wc });
+      var ns = (wc.session && wc.session.namespaces && wc.session.namespaces.eip155) || {};
+      var accs = ns.accounts || [];
+      var mine = accs.filter(function (x) { return x.indexOf('eip155:' + CHAIN_ID + ':') === 0; })[0];
+      if (!mine) {
+        var got = accs.map(function (x) { return x.split(':')[1]; }).join(', ') || '-';
+        try { await wc.disconnect(); } catch (x) {}
+        wc = null;
+        throw new Error(L('Dompet tidak memberi izin untuk ' + NET.name + ' (ID ' + CHAIN_ID + '). Yang diizinkan: ' + got + '.',
+          'The wallet did not allow ' + NET.name + ' (ID ' + CHAIN_ID + '). Allowed: ' + got + '.'));
+      }
+      wcp = wcAdapter(mine.split(':')[2]);
+      await connect({ name: 'WalletConnect', provider: wcp });
     } catch (e) {
       $('wcbox').hidden = true;
       say(L('WalletConnect belum tersambung. ', 'WalletConnect not connected. ') + String(e.message || e).slice(0, 200));
