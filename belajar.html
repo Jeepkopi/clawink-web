@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Learn ClawInk</title><style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:#070b09;color:#eef7f1;font:16px/1.5 system-ui,sans-serif;padding-bottom:100px}
+  [hidden]{display:none!important}
+  .wrap{max-width:520px;margin:0 auto;padding:0 16px}
+  button{font:inherit;color:inherit;cursor:pointer}
+  .top{display:flex;align-items:center;gap:10px;padding-top:16px;padding-bottom:14px}
+  .top svg{flex:none}
+  #search,.fakesearch{flex:1;min-width:0;background:#101713;color:#eef7f1;border:1px solid #1d2a23;border-radius:14px;padding:11px 12px;font:inherit;font-size:14px}
+  #lang{flex:none;background:transparent;border:1px solid #1d2a23;border-radius:12px;padding:10px 11px;font-size:13px;font-weight:700}
+  .hero{position:relative;overflow:hidden;border:1px solid #1d3327;border-radius:24px;padding:20px 18px;background:radial-gradient(circle at 88% 20%,#124a2c 0,#0b120e 62%)}
+  .badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#ffcf6b;border:1px solid #5c4816;border-radius:99px;padding:4px 9px}
+  h1{font-size:clamp(28px,9vw,36px);line-height:1.12;margin-top:14px;letter-spacing:-.02em;max-width:62%;min-height:2.3em}
+  h1 span{display:block;color:#22e57f}
+  .lead{color:#a9bcb1;font-size:14px;max-width:60%;margin-top:10px;min-height:84px}
+  .art{position:absolute;right:0;top:46px;width:40%;max-width:170px}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;position:relative}
+  .cta a{display:flex;align-items:center;gap:8px;border-radius:14px;padding:13px 12px;font-weight:700;font-size:14px;text-decoration:none;color:#eef7f1;border:1px solid #2a4435;background:#0d1611}
+  .cta a.g{background:#22e57f;border-color:#22e57f;color:#04130a}
+  .nets{display:flex;gap:7px;overflow-x:auto;padding:14px 0 4px}
+  .nets button{flex:none;background:transparent;border:1px solid #1d2a23;border-radius:99px;padding:8px 12px;font-size:13px;color:#a9bcb1}
+  .nets button.on{border-color:#22e57f;color:#22e57f;font-weight:700}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .stats div,.card{background:#0e1511;border:1px solid #1a261f;border-radius:18px;padding:14px}
+  .stats small{display:block;color:#8ea598;font-size:12px}
+  .stats b{display:block;font-size:23px;margin-top:2px}
+  .stats em{display:block;font-style:normal;color:#7d9186;font-size:11px}
+  section{padding-top:30px;scroll-margin-top:8px}
+  h2{font-size:20px;margin-bottom:12px}
+  .grid{display:grid;gap:10px}
+  .num{width:34px;height:34px;border-radius:10px;background:#22e57f;color:#04140b;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+  .card p,.muted{color:#8ea598;font-size:14px}
+  .fee{font-size:36px;font-weight:800;color:#22e57f}
+  .token{display:flex;gap:12px;align-items:center;position:relative}
+  .token:active{border-color:#22e57f}
+  .avatar{flex:none;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#04140b}
+  img.avatar{object-fit:cover}
+  .token div:last-child{min-width:0;overflow-wrap:anywhere}
+  .token a{display:block;font-size:13px;color:#7dffb0}
+  .token a.open{color:inherit;font-size:16px;font-weight:700;text-decoration:none}
+  .token a.open::after{content:"";position:absolute;inset:0;border-radius:18px}
+  .token .links a{position:relative;z-index:1;width:fit-content}
+  .token .desc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .token .go{color:#22e57f;font-weight:700}
+  #mine{width:100%;background:transparent;color:#7dffb0;border:1px solid #2a4a37;border-radius:12px;padding:12px;margin-top:10px;font-weight:700}
+  #mine.on{background:#22e57f;border-color:#22e57f;color:#04140b}
+  footer{padding-top:30px;color:#6f857a;font-size:13px;text-align:center}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;height:74px;background:#0b110e;border-top:1px solid #1d2a23;display:flex;justify-content:center}
+  .tabs>*{flex:1;max-width:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;line-height:1.2;text-align:center;color:#8ea598;text-decoration:none;background:none;border:0;padding:0 2px}
+  .tabs .first{color:#eef7f1}
+  .tabs .fab{justify-content:flex-start;margin-top:-22px;color:#22e57f;font-weight:700}
+  .fab i{width:58px;height:58px;border-radius:50%;background:#22e57f;color:#04130a;display:grid;place-items:center;box-shadow:0 0 0 6px #070b09,0 0 24px #22e57f66}
+  .sheet{position:fixed;inset:0;z-index:9;background:#000b;display:flex;align-items:flex-end;justify-content:center}
+  .sheet>div{width:100%;max-width:520px;background:#0e1511;border-radius:24px 24px 0 0;padding:20px 22px 22px}
+  .sheet b{display:block;font-size:19px;margin-bottom:10px}
+  .sheet button,.sheet a{display:flex;justify-content:space-between;width:100%;background:none;border:0;border-top:1px solid #1d2a23;padding:14px 4px;font-size:16px;color:#eef7f1;text-decoration:none;text-align:left}
+  .sheet button.on{color:#22e57f;font-weight:700}
+  .sheet .muted{padding-top:10px;font-size:12px}
+
+.step .head{display:flex;align-items:center;gap:12px;margin-bottom:8px}.step .num{margin:0;flex:none}.step h3{flex:1}
+.step p b,.danger li b{color:#eef7f1}
+.intro{border:1px solid #1d3327;border-radius:24px;padding:20px 18px;background:radial-gradient(circle at 88% 20%,#124a2c 0,#0b120e 62%)}
+.intro h1{max-width:none;min-height:0;margin-top:12px;font-size:30px}.intro h1 span{color:#22e57f}.intro p{color:#a9bcb1;font-size:14px;margin-top:8px}
+.fx{margin-top:12px}.fx a{display:flex;flex-direction:column;border:1px solid #2a4435;border-radius:12px;padding:10px 12px;margin-top:8px;text-decoration:none;color:#eef7f1;font-size:14px}
+.fx small{color:#7dffb0}.fx i{font-style:normal;font-size:11px;font-weight:700;color:#04130a;background:#22e57f;border-radius:99px;padding:2px 8px;margin-left:4px}
+.fx em{display:block;font-style:normal;color:#7d9186;font-size:12px;margin-top:10px}
+.danger{border-color:#5c4816;background:#171309}.danger h3{color:#ffcf6b}.danger ul{padding:8px 0 0 18px;color:#a9bcb1;font-size:14px}
+.go{display:block;text-align:center;background:#22e57f;color:#04130a;font-weight:800;border-radius:14px;padding:14px;text-decoration:none;margin-top:12px}
+</style></head><body><div class="wrap">
+<div class="top"><a href="home.html" aria-label="ClawInk"><svg width="34" height="34" viewBox="28 12 144 186" aria-hidden="true"><path d="M100 14c32 46 66 78 66 116a66 66 0 0 1-132 0c0-38 34-70 66-116z" fill="#22e57f"/><path fill="#070b09" d="M84 82c-4 34-14 60-30 84 24-18 38-48 42-80zM112 88c-2 40-12 70-28 98 26-22 42-56 42-94zM140 108c-2 26-10 46-22 66 20-16 32-38 34-62z"/></svg></a><span class="fakesearch" data-t="top"></span><button id="lang" type="button">🌐</button></div>
+<header class="intro"><span class="badge" data-t="badge"></span><h1><span style="color:#eef7f1" data-t="h1a"></span> <span data-t="h1b"></span></h1><p data-t="lead"></p></header>
+<div class="grid" style="margin-top:14px"><div class="card step"><div class="head"><div class="num">1</div><h3 data-t="t1"></h3><svg width="42" height="42" viewBox="0 0 48 48" fill="none" stroke="#22e57f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 15h30a3 3 0 013 3v18H11a3 3 0 01-3-3zM8 15l24-8v8M32 27h3"/></svg></div><p data-t="p1"></p></div><div class="card step"><div class="head"><div class="num">2</div><h3 data-t="t2"></h3><svg width="42" height="42" viewBox="0 0 48 48" fill="none" stroke="#22e57f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 18h18a8 8 0 018 8v2M10 12v12M20 18v-7M15 11h10M36 34c3 4 4 6 4 8a4 4 0 01-8 0c0-2 1-4 4-8z"/></svg></div><p data-t="p2"></p><div class="fx"><a href="https://t.me/bnbchain_official_bot" target="_blank" rel="noopener noreferrer"><span><b>BSC Testnet</b> <i data-t="easy"></i></span><small data-t="bot"></small></a><a href="https://faucet.testnet.chain.robinhood.com/" target="_blank" rel="noopener noreferrer"><span><b>Robinhood Testnet</b> </span><small data-t="site"></small></a><a href="https://docs.base.org/base-chain/network-information/network-faucets" target="_blank" rel="noopener noreferrer"><span><b>Base Sepolia</b> </span><small data-t="list"></small></a><a href="https://docs.arbitrum.io/for-devs/dev-tools-and-resources/chain-info" target="_blank" rel="noopener noreferrer"><span><b>Arbitrum Sepolia</b> </span><small data-t="list"></small></a><em data-t="note"></em></div></div><div class="card step"><div class="head"><div class="num">3</div><h3 data-t="t3"></h3><svg width="42" height="42" viewBox="0 0 48 48" fill="none" stroke="#22e57f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 28l8-8M17 23l-5 5a7 7 0 0010 10l5-5M31 25l5-5a7 7 0 00-10-10l-5 5"/></svg></div><p data-t="p3"></p></div><div class="card step"><div class="head"><div class="num">4</div><h3 data-t="t4"></h3><svg width="42" height="42" viewBox="0 0 48 48" fill="none" stroke="#22e57f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 6c7 4 10 12 8 22l-4 4h-8l-4-4c-2-10 1-18 8-22zM16 25l-6 6v7l8-4M32 25l6 6v7l-8-4M21 38v4M27 38v4"/><circle cx="24" cy="19" r="3.5"/></svg></div><p data-t="p4"></p></div><div class="card step"><div class="head"><div class="num">5</div><h3 data-t="t5"></h3><svg width="42" height="42" viewBox="0 0 48 48" fill="none" stroke="#22e57f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 18h28l-8-8M40 30H12l8 8"/></svg></div><p data-t="p5"></p></div>
+<div class="card danger"><h3>⚠️ <span data-t="warn"></span></h3><ul><li data-t="w1"></li><li data-t="w2"></li><li data-t="w3"></li></ul></div></div>
+<a class="go" href="testnet.html" data-t="go"></a>
+</div>
+<nav class="tabs">
+  <a href="home.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span data-t="home"></span></a>
+  <a href="home.html#tokens"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 7h10M10 12h10M10 17h10M5 7h.01M5 12h.01M5 17h.01"/></svg><span data-t="tokens"></span></a>
+  <a class="fab" href="testnet.html#createbox"><i><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3.6 2 5 6 4 11l-2 2h-4l-2-2C7 9 8.4 5 12 3z"/><circle cx="12" cy="9.5" r="1.7"/><path d="M8.2 12.5L5 15.5V19l4-2M15.8 12.5l3.2 3V19l-4-2M10.5 19v2M13.5 19v2"/></svg></i><span>Launch</span></a>
+  <a href="home.html#mine"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15a1 1 0 011 1v10H5a1 1 0 01-1-1zM4 8l11-4v4M16 14h1"/></svg><span data-t="mine"></span></a>
+  <a href="home.html#cara"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h.01M12 12h.01M18 12h.01"/></svg><span data-t="more"></span></a>
+</nav>
+<div class="sheet" id="langsheet" hidden><div><b data-t="pick"></b><div id="langs"></div></div></div>
+<script>
+var T={"title": ["Belajar ClawInk", "Learn ClawInk", "学习 ClawInk", "Aprende ClawInk", "Học ClawInk"], "top": ["ClawInk · Belajar", "ClawInk · Learn", "ClawInk · 学习", "ClawInk · Aprender", "ClawInk · Học"], "badge": ["Tanpa uang asli", "No real money", "不用真钱", "Sin dinero real", "Không dùng tiền thật"], "h1a": ["Belajar dari", "Learn from", "从零", "Aprende desde", "Học từ"], "h1b": ["nol", "zero", "开始学", "cero", "số 0"], "lead": ["Lima langkah, pelan-pelan. Cukup pakai HP.", "Five steps, one at a time. A phone is enough.", "五个步骤，慢慢来。有手机就够了。", "Cinco pasos, con calma. Basta un móvil.", "Năm bước, làm từ từ. Chỉ cần điện thoại."], "t1": ["Siapkan dompet", "Set up a wallet", "准备钱包", "Prepara tu cartera", "Chuẩn bị ví"], "p1": ["Pasang MetaMask dari Play Store, lalu buat <b>dompet baru khusus latihan</b>. Tulis 12 kata di kertas. Jangan difoto, jangan dikirim ke siapa pun.", "Install MetaMask from the Play Store and create a <b>new wallet only for practice</b>. Write the 12 words on paper. Never photograph or send them.", "从应用商店安装 MetaMask，创建一个<b>专门用于练习的新钱包</b>。把 12 个单词抄在纸上，不要拍照，也不要发给任何人。", "Instala MetaMask desde Play Store y crea una <b>cartera nueva solo para practicar</b>. Anota las 12 palabras en papel. No las fotografíes ni las envíes.", "Cài MetaMask từ Play Store và tạo <b>ví mới chỉ để tập</b>. Chép 12 từ ra giấy. Không chụp ảnh, không gửi cho ai."], "t2": ["Ambil uang mainan", "Get test money", "领取测试币", "Consigue dinero de prueba", "Lấy tiền thử"], "p2": ["Uang tes <b>gratis</b> dari situs yang disebut “faucet”. Cukup beri <b>alamat dompet</b> (awalnya 0x). Faucet asli tidak minta 12 kata atau bayaran.", "Test money is <b>free</b> from sites called “faucets”. Give only your <b>wallet address</b> (starts with 0x). A real faucet never asks for your 12 words or payment.", "测试币可以从称为“水龙头”的网站<b>免费</b>领取。只需提供<b>钱包地址</b>（以 0x 开头）。正规水龙头不会索要 12 个单词或收费。", "El dinero de prueba es <b>gratis</b> en sitios llamados “faucets”. Da solo tu <b>dirección</b> (empieza por 0x). Un faucet real no pide tus 12 palabras ni pagos.", "Tiền thử được phát <b>miễn phí</b> ở các trang gọi là “faucet”. Chỉ cần đưa <b>địa chỉ ví</b> (bắt đầu bằng 0x). Faucet thật không đòi 12 từ hay phí."], "easy": ["Paling gampang", "Easiest", "最容易", "El más fácil", "Dễ nhất"], "bot": ["Bot Telegram resmi", "Official Telegram bot", "官方 Telegram 机器人", "Bot oficial de Telegram", "Bot Telegram chính thức"], "site": ["Faucet resmi", "Official faucet", "官方水龙头", "Faucet oficial", "Faucet chính thức"], "list": ["Daftar resmi faucet", "Official faucet list", "官方水龙头列表", "Lista oficial de faucets", "Danh sách faucet chính thức"], "note": ["Sebagian faucet Base dan Arbitrum meminta saldo di jaringan asli. Kalau begitu, coba BSC atau Robinhood dulu.", "Some Base and Arbitrum faucets require a balance on a real network. If so, try BSC or Robinhood first.", "部分 Base 和 Arbitrum 水龙头要求主网有余额。遇到这种情况，请先试 BSC 或 Robinhood。", "Algunos faucets de Base y Arbitrum piden saldo en una red real. En ese caso, prueba primero BSC o Robinhood.", "Một số faucet Base và Arbitrum yêu cầu có số dư trên mạng thật. Khi đó, hãy thử BSC hoặc Robinhood trước."], "t3": ["Sambungkan dompet", "Connect your wallet", "连接钱包", "Conecta tu cartera", "Kết nối ví"], "p3": ["Paling gampang: buka halaman token lewat <b>browser di dalam MetaMask</b>, lalu tekan <b>Sambungkan dompet</b>. Pastikan jaringannya <b>testnet</b>.", "Easiest: open the token page in the <b>browser inside MetaMask</b>, then tap <b>Connect wallet</b>. Make sure the network is a <b>testnet</b>.", "最简单的方法：用 <b>MetaMask 内置浏览器</b>打开代币页面，然后点<b>连接钱包</b>。确认网络是<b>测试网</b>。", "Lo más fácil: abre la página de tokens en el <b>navegador de MetaMask</b> y toca <b>Conectar cartera</b>. Comprueba que la red sea <b>de prueba</b>.", "Dễ nhất: mở trang token bằng <b>trình duyệt trong MetaMask</b>, rồi nhấn <b>Kết nối ví</b>. Hãy chắc rằng đó là <b>mạng thử</b>."], "t4": ["Buat token", "Create a token", "创建代币", "Crea un token", "Tạo token"], "p4": ["Isi nama dan simbol, tekan <b>Buat token</b>, lalu setujui di dompet. Tunggu sampai muncul tulisan berhasil.", "Enter a name and symbol, tap <b>Create token</b>, then approve in your wallet. Wait for the success message.", "填写名称和符号，点<b>创建代币</b>，然后在钱包中确认。等待出现成功提示。", "Escribe nombre y símbolo, toca <b>Crear token</b> y aprueba en tu cartera. Espera el mensaje de éxito.", "Nhập tên và ký hiệu, nhấn <b>Tạo token</b>, rồi chấp thuận trong ví. Đợi thông báo thành công."], "t5": ["Coba beli dan jual", "Try buying and selling", "试试买卖", "Prueba comprar y vender", "Thử mua và bán"], "p5": ["Beli sedikit, mis. <b>0.0001</b> uang tes. Lalu jual lagi dan lihat harganya berubah.", "Buy a little, e.g. <b>0.0001</b> test coins. Then sell and watch the price change.", "先买一点，例如 <b>0.0001</b> 测试币。然后卖出，看看价格怎么变化。", "Compra un poco, p. ej. <b>0.0001</b> de prueba. Luego vende y mira cómo cambia el precio.", "Mua một ít, ví dụ <b>0.0001</b> tiền thử. Sau đó bán lại và xem giá thay đổi."], "warn": ["Hati-hati penipuan", "Watch out for scams", "谨防诈骗", "Cuidado con las estafas", "Cẩn thận lừa đảo"], "w1": ["<b>12 kata</b> dan <b>private key</b> tidak boleh diberikan ke siapa pun.", "Never give your <b>12 words</b> or <b>private key</b> to anyone.", "<b>12 个单词</b>和<b>私钥</b>绝不能给任何人。", "No des a nadie tus <b>12 palabras</b> ni tu <b>clave privada</b>.", "Không đưa <b>12 từ</b> hay <b>khóa riêng</b> cho bất kỳ ai."], "w2": ["Abaikan orang yang menawarkan “bantuan” lewat DM.", "Ignore people who offer “help” by DM.", "不要理会私信里主动“帮忙”的人。", "Ignora a quien ofrezca “ayuda” por mensaje privado.", "Bỏ qua người nhắn riêng đề nghị “giúp đỡ”."], "w3": ["Jangan pakai dompet berisi uang asli untuk latihan.", "Do not practise with a wallet that holds real money.", "练习时不要用存有真钱的钱包。", "No practiques con una cartera que tenga dinero real.", "Đừng tập bằng ví đang có tiền thật."], "go": ["Mulai latihan", "Start practising", "开始练习", "Empezar a practicar", "Bắt đầu tập"], "home": ["Beranda", "Home", "首页", "Inicio", "Trang chủ"], "tokens": ["Token", "Tokens", "代币", "Tokens", "Token"], "mine": ["Token saya", "My tokens", "我的代币", "Mis tokens", "Token của tôi"], "more": ["Lainnya", "More", "更多", "Más", "Thêm"], "pick": ["Pilih bahasa", "Choose language", "选择语言", "Elige idioma", "Chọn ngôn ngữ"]},LANGS=[['id','Indonesia'],['en','English'],['zh','中文'],['es','Español'],['vi','Tiếng Việt']];
+function $(i){return document.getElementById(i)}
+var LANG='en';try{var s=localStorage.getItem('lang');if(LANGS.some(function(l){return l[0]===s}))LANG=s}catch(e){}
+function paint(){var n=LANGS.map(function(l){return l[0]}).indexOf(LANG);document.documentElement.lang=LANG;document.title=T.title[n];
+document.querySelectorAll('[data-t]').forEach(function(e){e.innerHTML=T[e.getAttribute('data-t')][n]});
+$('lang').textContent='🌐 '+LANG.toUpperCase()+' ▾';
+$('langs').textContent='';LANGS.forEach(function(l){var b=document.createElement('button');b.type='button';b.textContent=l[1];if(l[0]===LANG)b.className='on';
+b.onclick=function(){LANG=l[0];try{localStorage.setItem('lang',l[0])}catch(e){}$('langsheet').hidden=true;paint()};$('langs').appendChild(b)})}
+$('lang').onclick=function(){$('langsheet').hidden=false};
+$('langsheet').onclick=function(e){if(e.target===this)this.hidden=true};
+paint();
+</script></body></html>

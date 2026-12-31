@@ -64,6 +64,8 @@
   .sheet button,.sheet a{display:flex;justify-content:space-between;width:100%;background:none;border:0;border-top:1px solid #1d2a23;padding:14px 4px;font-size:16px;color:#eef7f1;text-decoration:none;text-align:left}
   .sheet button.on{color:#22e57f;font-weight:700}
   .sheet .muted{padding-top:10px;font-size:12px}
+  .learn{display:flex;align-items:center;gap:12px;margin-top:10px;text-decoration:none;color:#eef7f1;border-color:#2a4a37}
+  .learn span{font-size:26px}.learn div{flex:1}.learn small{display:block;color:#8ea598;font-size:12px}.learn i{font-style:normal;color:#22e57f;font-size:24px}
 </style>
 </head>
 <body>
@@ -84,6 +86,7 @@
       <a href="#tokens" data-t="see"></a>
     </div>
   </header>
+  <a class="card learn" href="belajar.html"><span>📘</span><div><b data-t="learn"></b><small data-t="learnp"></small></div><i>›</i></a>
   <div class="nets" id="nets"></div>
   <div class="stats">
     <div><small data-t="s1"></small><b id="statn">…</b><em data-t="s1b"></em></div>
@@ -134,7 +137,7 @@
 </nav>
 
 <div class="sheet" id="langsheet" hidden><div><b data-t="pick"></b><div id="langs"></div></div></div>
-<div class="sheet" id="moresheet" hidden><div><b data-t="more"></b><a href="#cara" data-t="how"></a><a href="#fee" data-t="fees"></a><a href="#aman" data-t="before"></a><button type="button" id="morelang">🌐 <span data-t="pick"></span></button></div></div>
+<div class="sheet" id="moresheet" hidden><div><b data-t="more"></b><a href="belajar.html" data-t="learn"></a><a href="#cara" data-t="how"></a><a href="#fee" data-t="fees"></a><a href="#aman" data-t="before"></a><button type="button" id="morelang">🌐 <span data-t="pick"></span></button></div></div>
 
 <script>
 // Daftar jaringan latihan. Alamat Uniswap v3 dari halaman resminya.
@@ -169,6 +172,8 @@ var COIN = NET.coin || 'ETH';
 // Bahasa. Urutan teks: id, en, zh, es, vi
 var LANGS = [['id', 'Indonesia'], ['en', 'English'], ['zh', '中文'], ['es', 'Español'], ['vi', 'Tiếng Việt']];
 var TEXT = {
+  learn: ["Baru pertama? Belajar dari nol", "New here? Learn from zero", "第一次来？从零开始学", "¿Primera vez? Aprende desde cero", "Mới đến? Học từ số 0"],
+  learnp: ["5 langkah, tanpa uang asli", "5 steps, no real money", "5 个步骤，不用真钱", "5 pasos, sin dinero real", "5 bước, không dùng tiền thật"],
 "title": [
 "ClawInk - Luncurkan tokenmu",
 "ClawInk - Launch your token",
