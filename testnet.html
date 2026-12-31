@@ -182,7 +182,7 @@
   </section>
 
   <div id="status">Memuat...</div>
-  <div class="muted" style="text-align:center">v22</div>
+  <div class="muted" style="text-align:center">v23</div>
 </main>
 <nav class="tabs">
   <a data-home="" href="home.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Beranda</span></a>
@@ -551,7 +551,9 @@ if (NET.coin) (function () {
   }
 
   // ---- Grafik harga dan riwayat, dibaca dari catatan (log) pool ----
-  var LOG_RPCS = NET_KEY === 'bsc' ? ['https://bsc-testnet-rpc.publicnode.com', NET.rpc] : [NET.rpc];
+  var LOG_RPCS = NET_KEY === 'bsc' ? ['https://bsc-testnet-rpc.publicnode.com', NET.rpc]
+    : NET_KEY === 'base' ? [NET.rpc, 'https://base-sepolia-rpc.publicnode.com'] : [NET.rpc];
+  var logError = ''; // pesan penolakan terakhir dari server, supaya bisa dilaporkan
   var hist = null, histSeq = 0, ctype = 'line', crange = 0;
   try { if (localStorage.getItem('ctype') === 'candle') ctype = 'candle'; } catch (e) {}
 
@@ -561,7 +563,7 @@ if (NET.coin) (function () {
       var r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: stop.signal,
         body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: method, params: params }) });
       var j = await r.json();
-      if (j.error || j.result === undefined) throw new Error('rpc');
+      if (j.error || j.result === undefined) throw new Error(j.error ? String(j.error.code) + ' ' + String(j.error.message || '') : 'HTTP ' + r.status);
       return j.result;
     } finally { clearTimeout(timer); }
   }
@@ -574,16 +576,22 @@ if (NET.coin) (function () {
       ethers.utils.id('Swap(address,address,int256,int256,uint160,uint128,int24,uint128,uint128)'),
       ethers.utils.id('Initialize(uint160,int24)')]];
     var init = topics[0][2].toLowerCase();
-    var latest = Number(await rpc(url, 'eth_blockNumber', []));
-    var sizes = [latest + 1, 5000000, 500000, 50000, 10000, 2000, 500], s = 0, to = latest, logs = [], complete = false, start = Date.now(), ok = 0;
-    for (var n = 0; n < 40 && to >= 0 && logs.length < 150 && !complete && Date.now() - start < 20000; n++) {
+    var latest = Number(await rpc(url, 'eth_blockNumber', []).catch(function (e) { logError = String(e.message || e).slice(0, 80); throw e; }));
+    // sepolia.base.org hanya melayani rentang pendek, jadi ukurannya turun sampai 200 blok
+    var sizes = [latest + 1, 500000, 50000, 9999, 2000, 1000, 500, 200], s = 0, to = latest, logs = [], complete = false, start = Date.now(), ok = 0, retried = false;
+    for (var n = 0; n < 60 && to >= 0 && logs.length < 150 && !complete && Date.now() - start < 20000; n++) {
       var from = Math.max(0, to - sizes[s] + 1), part;
       try {
         part = await rpc(url, 'eth_getLogs', [{ address: pool, topics: topics, fromBlock: '0x' + from.toString(16), toBlock: '0x' + to.toString(16) }]);
       } catch (e) {
+        logError = String(e.message || e).slice(0, 80);
+        // Bisa jadi server cuma sedang sibuk: tunggu sebentar, coba sekali lagi, baru dikecilkan
+        if (!retried) { retried = true; await new Promise(function (go) { setTimeout(go, 500); }); continue; }
+        retried = false;
         if (++s >= sizes.length) break;
         continue;
       }
+      retried = false;
       ok++;
       logs = part.concat(logs);
       complete = from === 0 || part.some(function (l) { return l.topics[0].toLowerCase() === init; });
@@ -717,6 +725,10 @@ if (NET.coin) (function () {
     if (!hist.trades.length) note.push(L('Belum ada transaksi beli atau jual.', 'No buys or sells yet.'));
     else if (!shown.length) note.push(L('Tidak ada transaksi pada rentang ini.', 'No trades in this period.'));
     else {
+      if (base === null) {
+        var f = shown[0], avg = Number(f.eth) / Number(f.tok) * (f.buy ? 0.99 : 1 / 0.99), pre = avg * avg / f.price;
+        if (isFinite(pre) && pre > 0) base = pre;
+      }
       var start = base === null ? shown[0].price : base, pct = (shown[shown.length - 1].price / start - 1) * 100;
       $('chg').textContent = (pct >= 0 ? '▲ ' : '▼ ') + Math.abs(pct).toFixed(Math.abs(pct) < 1 ? 2 : 1).replace('.', L(',', '.')) + '%';
       $('chg').className = 'chg ' + (pct >= 0 ? 'up' : 'down');
@@ -753,7 +765,7 @@ if (NET.coin) (function () {
       if (seq !== histSeq) return;
       hist = h; drawChart();
     } catch (e) {
-      if (seq === histSeq) $('chartnote').textContent = L('Riwayat tidak bisa dibaca. Ketuk "Muat ulang data".', 'Could not read the history. Tap "Reload data".');
+      if (seq === histSeq) $('chartnote').textContent = L('Riwayat tidak bisa dibaca. Ketuk "Muat ulang data".', 'Could not read the history. Tap "Reload data".') + (logError ? ' [' + logError + ']' : '');
     }
   }
 
