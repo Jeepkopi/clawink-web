@@ -35,6 +35,9 @@
   .stats em{display:block;font-style:normal;color:#7d9186;font-size:11px}
   section{padding-top:30px;scroll-margin-top:8px}
   /* Saat mencari, hasil naik ke dekat kolom cari */
+  /* Halaman "Token saya": hanya daftar milik sendiri */
+  body.mineview .hero,body.mineview .learn,body.mineview .stats,body.mineview main>section:not(#tokens),body.mineview footer,body.mineview #count{display:none}
+  body.mineview #tokens{padding-top:18px}
   body.searching .hero,body.searching .learn,body.searching .stats{display:none}
   #lookup a{display:block;color:#7dffb0;border:1px solid #2a4a37;border-radius:12px;padding:12px;margin-top:6px;font-weight:700;text-decoration:none}
   h2{font-size:20px;margin-bottom:12px}
@@ -59,6 +62,8 @@
   .tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;height:74px;background:#0b110e;border-top:1px solid #1d2a23;display:flex;justify-content:center}
   .tabs>*{flex:1;max-width:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;line-height:1.2;text-align:center;color:#8ea598;text-decoration:none;background:none;border:0;padding:0 2px}
   .tabs .first{color:#eef7f1}
+  body.mineview .tabs .first{color:#8ea598}
+  body.mineview .tabs #tabmine{color:#eef7f1}
   .tabs .fab{justify-content:flex-start;margin-top:-22px;color:#22e57f;font-weight:700}
   .fab i{width:58px;height:58px;border-radius:50%;background:#22e57f;color:#04130a;display:grid;place-items:center;box-shadow:0 0 0 6px #070b09,0 0 24px #22e57f66}
   .sheet{position:fixed;inset:0;z-index:9;background:#000b;display:flex;align-items:flex-end;justify-content:center}
@@ -102,7 +107,7 @@
     <section id="tokens">
       <h2 data-t="latest"></h2>
       <p class="muted" id="count" data-t="loading"></p>
-      <button id="mine" type="button" data-t="mine" hidden></button>
+      <button id="mine" type="button" data-t="connectmine" hidden></button>
       <p class="muted" id="minemsg" hidden></p>
       <p class="muted" id="nomatch" data-t="nomatch" hidden></p>
       <p class="muted" id="lookup" aria-live="polite" hidden></p>
@@ -329,6 +334,7 @@ var TEXT = {
 "foundon": ["Ketemu di {net}. Ketuk untuk membuka →","Found on {net}. Tap to open →","在 {net} 找到。点击打开 →","Encontrado en {net}. Toca para abrir →","Tìm thấy trên {net}. Chạm để mở →"],
 "notclaw": ["Token ini tidak ditemukan di ClawInk versi sekarang. Pastikan yang disalin alamat token, bukan alamat dompet.","This token was not found on the current ClawInk. Make sure you copied the token address, not a wallet address.","当前版本的 ClawInk 找不到此代币。请确认复制的是代币地址，而不是钱包地址。","No se encontró este token en la versión actual de ClawInk. Asegúrate de copiar la dirección del token, no la de la billetera.","Không tìm thấy token này trên ClawInk hiện tại. Hãy chắc rằng bạn đã sao chép địa chỉ token, không phải địa chỉ ví."],
 "findfail": ["Belum bisa memeriksa semua jaringan. Coba tempel lagi sebentar lagi.","Could not check every network. Paste it again in a moment.","暂时无法检查所有网络。请稍后再粘贴一次。","No se pudieron revisar todas las redes. Vuelve a pegarla en un momento.","Chưa kiểm tra được mọi mạng. Hãy dán lại sau ít phút."],
+"connectmine": ["Sambungkan dompet","Connect wallet","连接钱包","Conectar billetera","Kết nối ví"],
 "nomatch": [
 "Tidak ada token yang cocok.",
 "No matching token.",
@@ -604,10 +610,17 @@ function t(key, v) {
     s.onclick = function (e) { if (e.target === s || e.target.tagName === 'A') s.hidden = true; };
   });
   $('tabmine').onclick = function () {
-    $('tokens').scrollIntoView();
-    var m = $('mine');
-    if (m.onclick && !m.disabled && !m.classList.contains('on')) m.onclick();
+    if (location.hash === '#mine') window.scrollTo(0, 0); else location.hash = 'mine';
   };
+  // "Token saya" adalah tampilan sendiri, dibuka lewat alamat #mine
+  function view() {
+    var on = location.hash === '#mine', h = document.querySelector('#tokens h2');
+    document.body.classList.toggle('mineview', on);
+    h.setAttribute('data-t', on ? 'mine' : 'latest'); h.textContent = t(h.getAttribute('data-t'));
+    if (on) window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', view);
+  view();
 })();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
@@ -779,42 +792,53 @@ function t(key, v) {
 
     // "Token saya": hanya membaca alamat dompet, tidak ada tanda tangan atau transaksi
     var olderDone = false;
-    async function loadOlder() {
+    async function loadOlder(seq) {
       for (var i = end - 1; i >= 0; i--) {
         var l = await factory.launches(await factory.allTokens(i));
+        if (seq !== mineSeq) return;
         if (l.creator.toLowerCase() !== me) continue;
-        var c = await load(i); c.dataset.old = '1'; list.appendChild(c);
+        var c = await load(i); if (seq !== mineSeq) return; c.dataset.old = '1'; list.appendChild(c);
       }
     }
+    var mineSeq = 0;
     function off() {
-      me = null; olderDone = false; mine.classList.remove('on');
+      mineSeq++; me = null; mine.disabled = false;
       Array.from(list.querySelectorAll('[data-old]')).forEach(function (c) { c.remove(); });
-      mine.textContent = t('mine'); say(''); filter();
+      olderDone = false; mine.hidden = true; say(''); filter();
     }
     mine.onclick = async function () {
-      if (me) return off();
-      if (!window.ethereum) return say(t('needwallet'));
+      if (me || mine.disabled) return;
+      if (!window.ethereum) { mine.hidden = true; return say(t('needwallet')); }
+      var seq = ++mineSeq;
       mine.disabled = true;
       try {
         var a = (await window.ethereum.request({ method: 'eth_requestAccounts' }))[0];
+        if (seq !== mineSeq) return;
         me = a.toLowerCase();
-        mine.classList.add('on'); mine.textContent = t('all');
+        mine.hidden = true;
         var who = a.slice(0, 6) + '...' + a.slice(-4);
         say(t('loading'));
         filter();
-        if (!olderDone) { await loadOlder(); olderDone = true; }
+        if (!olderDone) { await loadOlder(seq); if (seq !== mineSeq) return; olderDone = true; }
         search.hidden = false; document.getElementById('nosearch').hidden = true; filter();
         var total = Array.from(list.children).filter(function (c) { return c.dataset.creator === me; }).length;
         say(total ? t('myn', { n: total, w: who }) : t('my0', { w: who }));
       } catch (e) {
+        if (seq !== mineSeq) return;
         off();
         say(t('myfail'));
+        mine.hidden = false;
       }
       mine.disabled = false;
     };
-    if (window.ethereum && window.ethereum.on) window.ethereum.on('accountsChanged', function () { if (me) off(); });
-    mine.hidden = !n;
-    if (location.hash === '#mine') { document.getElementById('tokens').scrollIntoView(); mine.onclick(); }
+    // Daftar hanya disaring di halaman "Token saya"; keluar dari sana, semua tampil lagi
+    function route() {
+      if (location.hash !== '#mine') return off();
+      if (!me) { mine.hidden = false; mine.onclick(); }
+    }
+    if (window.ethereum && window.ethereum.on) window.ethereum.on('accountsChanged', function () { off(); route(); });
+    window.addEventListener('hashchange', route);
+    if (location.hash === '#mine') route();
   } catch (e) {
     count.textContent = t('listfail'); document.getElementById('statn').textContent = '-';
   }
