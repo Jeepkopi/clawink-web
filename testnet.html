@@ -49,6 +49,14 @@
   #lang{border-radius:12px;border-color:#1d2a23}
   #status{bottom:84px;border-radius:14px}
   #status[hidden]{display:none}
+  #status{z-index:11}
+  /* Kotak dompet hanya muncul saat diperlukan */
+  #walletbox{display:none}
+  body.wallet #walletbox{display:block;position:fixed;left:0;right:0;bottom:0;z-index:10;max-width:520px;max-height:85vh;overflow:auto;margin:0 auto;border-radius:24px 24px 0 0;box-shadow:0 0 0 100vmax #000c}
+  #wclose{width:auto;display:block;margin:0 0 6px auto;background:none;border:0;color:#8ea598;font-size:26px;line-height:1;padding:0 4px}
+  .walletline{margin:-4px 0 8px}
+  /* Halaman Launch: hanya kolom buat token */
+  body.launch #tokenbox,body.launch #chartbox,body.launch #safety,body.launch #infoform,body.launch main>section:not([id]){display:none}
   .quick{display:flex;gap:8px}
   .quick button{flex:1;min-width:0;margin:6px 0;padding:9px 4px;font-size:13px}
   section.safety{border-top:0;margin-top:14px;padding-top:16px}
@@ -86,6 +94,7 @@
   <div class="warn">Halaman latihan. Pakai hanya uang tes dan dompet latihan. Kontrak belum diaudit.</div>
 
   <section id="walletbox">
+    <button id="wclose" type="button" aria-label="Close">×</button>
     <button id="connect">Sambungkan dompet</button>
     <div id="wallets" hidden></div>
     <button id="wcbtn" type="button" class="alt">WalletConnect</button>
@@ -104,6 +113,7 @@
 
   <section id="createbox">
     <h2>Buat token</h2>
+    <div class="muted walletline" hidden></div>
     <input id="name" placeholder="Nama token, mis. Kopi" maxlength="32">
     <input id="symbol" placeholder="Simbol, mis. KOPI" maxlength="10">
     <button id="create" class="act" disabled>Buat token</button>
@@ -132,6 +142,7 @@
 
   <section>
     <h2>Beli</h2>
+    <div class="muted walletline" hidden></div>
     <input id="buyAmt" inputmode="decimal" placeholder="Jumlah ETH, mis. 0.0001">
     <div class="quick"><button type="button" class="alt" data-buy="0.0001">0.0001 ETH</button><button type="button" class="alt" data-buy="0.001">0.001 ETH</button></div>
     <div id="buyEst" class="muted"></div>
@@ -189,7 +200,7 @@
   </section>
 
   <div id="status">Memuat...</div>
-  <div class="muted" style="text-align:center">v25</div>
+  <div class="muted" style="text-align:center">v26</div>
 </main>
 <nav class="tabs">
   <a data-home="" href="home.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Beranda</span></a>
@@ -214,6 +225,7 @@ var TR = {"Create, buy, and sell tokens. Choose a network:":["创建和买卖代
 Object.assign(TR, {"Price chart": ["价格走势", "Gráfico de precio", "Biểu đồ giá"], "Recent trades": ["最近交易", "Últimas operaciones", "Giao dịch gần đây"], "Line": ["折线", "Línea", "Đường"], "Candles": ["K线", "Velas", "Nến"], "1h": ["1小时", "1 h", "1 giờ"], "24h": ["24小时", "24 h", "24 giờ"], "7d": ["7天", "7 d", "7 ngày"], "All": ["全部", "Todo", "Tất cả"], "No buys or sells yet.": ["还没有买卖记录。", "Aún no hay compras ni ventas.", "Chưa có lệnh mua hay bán."], "No trades in this period.": ["这段时间没有交易。", "No hay operaciones en este periodo.", "Không có giao dịch trong khoảng này."], "Only recent history is shown.": ["仅显示最近的记录。", "Solo se muestra el historial reciente.", "Chỉ hiển thị lịch sử gần đây."], "Loading history...": ["正在加载记录...", "Cargando historial...", "Đang tải lịch sử..."], "Could not read the history. Tap \"Reload data\".": ["读取记录失败。请点“刷新数据”。", "No se pudo leer el historial. Toca \"Recargar datos\".", "Không đọc được lịch sử. Nhấn \"Tải lại dữ liệu\"."], "m": ["分钟", " min", " phút"], "h": ["小时", " h", " giờ"], "d": ["天", " d", " ngày"], "tokens": ["代币", "tokens", "token"]});
 Object.assign(TR, {"My balance": ["我的余额", "Mi saldo", "Số dư của tôi"], "Copy": ["复制", "Copiar", "Sao chép"], "Copied": ["已复制", "Copiada", "Đã chép"]});
 Object.assign(TR, {"Connect your wallet first.": ["请先连接钱包。", "Conecta tu billetera primero.", "Hãy kết nối ví trước."]});
+Object.assign(TR, {"Balance: ": ["余额：", "Saldo: ", "Số dư: "]});
 function L(id, en) {
   if (LANG === 'id') return id;
   var i = ['zh', 'es', 'vi'].indexOf(LANG);
@@ -548,12 +560,29 @@ if (NET.coin) (function () {
 
   function buttons() {
     var on = !!account && !busy;
-    $('create').disabled = !on;
-    $('buy').disabled = !(on && info);
-    $('sell').disabled = !(on && info);
+    // Belum tersambung: tombol utama menjadi "Sambungkan dompet"
+    ['create', 'buy', 'sell'].forEach(function (id) {
+      var b = $(id);
+      if (!b.dataset.label) b.dataset.label = b.textContent;
+      b.textContent = account ? b.dataset.label : L('Sambungkan dompet', 'Connect wallet');
+    });
+    $('create').disabled = busy;
+    $('buy').disabled = busy || !!(account && !info);
+    $('sell').disabled = busy || !!(account && !info);
+    if (account) document.body.classList.remove('wallet');
+    walletLine();
     $('collect').disabled = !(on && info && info.hasFees);
     $('save').disabled = !(on && info && info.mineToEdit);
   }
+
+  function walletLine() {
+    Array.from(document.querySelectorAll('.walletline')).forEach(function (e) {
+      e.hidden = !account;
+      e.textContent = account ? $('account').textContent + ' · ' + L('Saldo: ', 'Balance: ') + $('ethbal').textContent : '';
+    });
+  }
+  new MutationObserver(walletLine).observe($('ethbal'), { childList: true, characterData: true, subtree: true });
+  function openWallet() { $('status').hidden = true; document.body.classList.add('wallet'); }
 
   function estimates() {
     var seq = ++quoteSeq;
@@ -979,6 +1008,8 @@ if (NET.coin) (function () {
       hash = tx.hash;
       say(label + L(': terkirim, menunggu...', ': sent, waiting...'));
       await tx.wait();
+      // Token sudah jadi: halaman Launch sekarang menampilkan token barunya
+      if (selectNewest) document.body.classList.remove('launch');
       await new Promise(function (ok) { setTimeout(ok, 3000); });
       if (await refresh(selectNewest)) say(label + L(': berhasil.', ': success.'));
       else say(label + L(': berhasil. Data belum termuat, ketuk "Muat ulang data".', ': success. Data not loaded yet, tap "Reload data".'));
@@ -1089,7 +1120,8 @@ if (NET.coin) (function () {
   });
   document.querySelectorAll('[data-sell]').forEach(function (b) {
     b.onclick = function () {
-      if (!info || !account) return say(L('Sambungkan dompet dulu.', 'Connect your wallet first.'));
+      if (!account) return openWallet();
+      if (!info) return;
       $('sellAmt').value = ethers.utils.formatEther(info.mine.mul(Number(b.getAttribute('data-sell'))).div(100)); estimates();
     };
   });
@@ -1249,9 +1281,22 @@ if (NET.coin) (function () {
   // Format link OKX dari dokumentasi resminya (web3.okx.com)
   var pageUrl = 'https://' + location.host + location.pathname + '?chain=' + NET_KEY + (TOKEN_ARG ? '&token=' + TOKEN_ARG : '');
   $('okxlink').href = 'https://web3.okx.com/download?deeplink=' + encodeURIComponent('okx://wallet/dapp/url?dappUrl=' + encodeURIComponent(pageUrl));
+  ['create', 'buy', 'sell'].forEach(function (id) {
+    var run = $(id).onclick;
+    $(id).onclick = function () { if (!account) return openWallet(); return run.apply(this, arguments); };
+  });
+  $('wclose').onclick = function () { document.body.classList.remove('wallet'); };
+  if (!TOKEN_ARG) {
+    document.body.classList.add('launch');
+    $('tablaunch').addEventListener('click', function () {
+      document.body.classList.add('launch'); $('name').value = $('symbol').value = ''; window.scrollTo(0, 0);
+    });
+  }
+  buttons();
+
   if (TOKEN_ARG) {
     $('createbox').hidden = true; $('tokens').hidden = true; $('back').hidden = false;
-    $('backlink').href = 'home.html?chain=' + NET_KEY;
+    $('backlink').href = 'home.html?chain=' + NET_KEY + '#tokens';
     $('tokentitle').textContent = L('Memuat...', 'Loading...');
     // Info token ditaruh paling atas
     $('walletbox').parentNode.insertBefore($('tokenbox'), $('walletbox'));

@@ -38,6 +38,21 @@
   /* Halaman "Token saya": hanya daftar milik sendiri */
   body.mineview .hero,body.mineview .learn,body.mineview .stats,body.mineview main>section:not(#tokens),body.mineview footer,body.mineview #count{display:none}
   body.mineview #tokens{padding-top:18px}
+  /* Halaman "Token": semua token dari semua jaringan */
+  body.tokview .hero,body.tokview .learn,body.tokview .stats,body.tokview main>section:not(#tokens),body.tokview footer,body.tokview #count,body.tokview #list,body.tokview #minemsg{display:none}
+  body.tokview #tokens{padding-top:18px}
+  #allview{display:none}
+  body.tokview #allview{display:block}
+  #filters{padding-top:0;margin-bottom:8px;flex-wrap:wrap;overflow:visible}
+  .seeall{display:block;width:100%;text-align:center;color:#7dffb0;border:1px solid #2a4a37;border-radius:12px;padding:12px;margin-top:10px;font-weight:700;text-decoration:none;background:transparent}
+  body.tokview #seeall,body.mineview #seeall,body.searching #seeall{display:none}
+  /* Beranda hanya menampilkan 3 token terbaru */
+  body:not(.mineview):not(.searching) #list>:nth-child(n+4){display:none}
+  .netname{display:inline-block;font-size:11px;color:#22e57f;border:1px solid #2a4a37;border-radius:99px;padding:1px 8px}
+  #heronets .nets{flex-wrap:wrap;overflow:visible;position:relative;z-index:1}
+  body.mineview .tabs #tabtokens,body.tokview .tabs #tabtokens{color:#8ea598}
+  body.tokview .tabs .first{color:#8ea598}
+  body.tokview .tabs #tabtokens{color:#eef7f1}
   body.searching .hero,body.searching .learn,body.searching .stats{display:none}
   #lookup a{display:block;color:#7dffb0;border:1px solid #2a4a37;border-radius:12px;padding:12px;margin-top:6px;font-weight:700;text-decoration:none}
   h2{font-size:20px;margin-bottom:12px}
@@ -89,13 +104,9 @@
     <h1><span style="color:#eef7f1" data-t="h1a"></span><span data-t="h1b"></span></h1>
     <p class="lead" data-t="lead"></p>
     <svg class="art" viewBox="0 0 150 190" aria-hidden="true"><g fill="none" stroke="#22e57f"><ellipse cx="78" cy="96" rx="72" ry="26" transform="rotate(-20 78 96)" opacity=".6" stroke-width="1.5"/><circle cx="78" cy="96" r="70" opacity=".16"/></g><g transform="translate(78 92) scale(.66) translate(-100 -112)"><path d="M100 14c32 46 66 78 66 116a66 66 0 0 1-132 0c0-38 34-70 66-116z" fill="#22e57f"/><path fill="#070b09" d="M84 82c-4 34-14 60-30 84 24-18 38-48 42-80zM112 88c-2 40-12 70-28 98 26-22 42-56 42-94zM140 108c-2 26-10 46-22 66 20-16 32-38 34-62z"/></g><circle cx="12" cy="122" r="5" fill="#eef7f1"/><g fill="#22e57f"><circle cx="144" cy="70" r="7"/><circle cx="108" cy="30" r="3"/></g></svg>
-    <div class="cta">
-      <a class="g" data-launch href="testnet.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3.6 2 5 6 4 11l-2 2h-4l-2-2C7 9 8.4 5 12 3z"/><circle cx="12" cy="9.5" r="1.7"/><path d="M8.2 12.5L5 15.5V19l4-2M15.8 12.5l3.2 3V19l-4-2M10.5 19v2M13.5 19v2"/></svg><span data-t="launch"></span></a>
-      <a href="#tokens" data-t="see"></a>
-    </div>
+    <div id="heronets"><div class="nets" id="nets"></div></div>
   </header>
   <a class="card learn" href="belajar.html"><span>📘</span><div><b data-t="learn"></b><small data-t="learnp"></small></div><i>›</i></a>
-  <div class="nets" id="nets"></div>
   <div class="stats">
     <div><small data-t="s1"></small><b id="statn">…</b><em data-t="s1b"></em></div>
     <div><small data-t="s2"></small><b>4</b><em data-t="s2b"></em></div>
@@ -112,6 +123,13 @@
       <p class="muted" id="nomatch" data-t="nomatch" hidden></p>
       <p class="muted" id="lookup" aria-live="polite" hidden></p>
       <div class="grid" id="list" style="margin-top:10px"></div>
+      <a id="seeall" class="seeall" href="#tokens" data-t="see"></a>
+      <div id="allview">
+        <div class="nets" id="filters"></div>
+        <p class="muted" id="allmsg" hidden></p>
+        <div class="grid" id="alllist"></div>
+        <button id="allmore" type="button" class="seeall" data-t="loadmore" hidden></button>
+      </div>
     </section>
     <section id="cara">
       <h2 data-t="how"></h2>
@@ -139,7 +157,7 @@
 
 <nav class="tabs">
   <a class="first" href="#top"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span data-t="home"></span></a>
-  <a href="#tokens"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 7h10M10 12h10M10 17h10M5 7h.01M5 12h.01M5 17h.01"/></svg><span data-t="tokens"></span></a>
+  <a id="tabtokens" href="#tokens"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 7h10M10 12h10M10 17h10M5 7h.01M5 12h.01M5 17h.01"/></svg><span data-t="tokens"></span></a>
   <a class="fab" data-launch href="testnet.html"><i><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3.6 2 5 6 4 11l-2 2h-4l-2-2C7 9 8.4 5 12 3z"/><circle cx="12" cy="9.5" r="1.7"/><path d="M8.2 12.5L5 15.5V19l4-2M15.8 12.5l3.2 3V19l-4-2M10.5 19v2M13.5 19v2"/></svg></i><span>Launch</span></a>
   <button id="tabmine" type="button"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15a1 1 0 011 1v10H5a1 1 0 01-1-1zM4 8l11-4v4M16 14h1"/></svg><span data-t="mine"></span></button>
   <button id="tabmore" type="button"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h.01M12 12h.01M18 12h.01"/></svg><span data-t="more"></span></button>
@@ -334,6 +352,10 @@ var TEXT = {
 "foundon": ["Ketemu di {net}. Ketuk untuk membuka →","Found on {net}. Tap to open →","在 {net} 找到。点击打开 →","Encontrado en {net}. Toca para abrir →","Tìm thấy trên {net}. Chạm để mở →"],
 "notclaw": ["Token ini tidak ditemukan di ClawInk versi sekarang. Pastikan yang disalin alamat token, bukan alamat dompet.","This token was not found on the current ClawInk. Make sure you copied the token address, not a wallet address.","当前版本的 ClawInk 找不到此代币。请确认复制的是代币地址，而不是钱包地址。","No se encontró este token en la versión actual de ClawInk. Asegúrate de copiar la dirección del token, no la de la billetera.","Không tìm thấy token này trên ClawInk hiện tại. Hãy chắc rằng bạn đã sao chép địa chỉ token, không phải địa chỉ ví."],
 "findfail": ["Belum bisa memeriksa semua jaringan. Coba tempel lagi sebentar lagi.","Could not check every network. Paste it again in a moment.","暂时无法检查所有网络。请稍后再粘贴一次。","No se pudieron revisar todas las redes. Vuelve a pegarla en un momento.","Chưa kiểm tra được mọi mạng. Hãy dán lại sau ít phút."],
+"alltok": ["Semua","All","全部","Todos","Tất cả"],
+"tokpage": ["Token","Tokens","代币","Tokens","Token"],
+"loadmore": ["Muat lebih banyak","Load more","加载更多","Cargar más","Tải thêm"],
+"somefail": ["Belum bisa membaca: {nets}. Ketuk \"Muat lebih banyak\" untuk coba lagi.","Could not read: {nets}. Tap \"Load more\" to retry.","无法读取：{nets}。点击“加载更多”重试。","No se pudo leer: {nets}. Toca \"Cargar más\" para reintentar.","Chưa đọc được: {nets}. Chạm \"Tải thêm\" để thử lại."],
 "connectmine": ["Sambungkan dompet","Connect wallet","连接钱包","Conectar billetera","Kết nối ví"],
 "nomatch": [
 "Tidak ada token yang cocok.",
@@ -614,10 +636,15 @@ function t(key, v) {
   };
   // "Token saya" adalah tampilan sendiri, dibuka lewat alamat #mine
   function view() {
-    var on = location.hash === '#mine', h = document.querySelector('#tokens h2');
-    document.body.classList.toggle('mineview', on);
-    h.setAttribute('data-t', on ? 'mine' : 'latest'); h.textContent = t(h.getAttribute('data-t'));
-    if (on) window.scrollTo(0, 0);
+    var mineOn = location.hash === '#mine', tokOn = location.hash === '#tokens';
+    var h = document.querySelector('#tokens h2'), nets = $('nets');
+    document.body.classList.toggle('mineview', mineOn);
+    document.body.classList.toggle('tokview', tokOn);
+    h.setAttribute('data-t', mineOn ? 'mine' : tokOn ? 'tokpage' : 'latest'); h.textContent = t(h.getAttribute('data-t'));
+    // Pilihan jaringan ada di kartu utama; di "Token saya" pindah ke atas daftar
+    if (mineOn) $('tokens').insertBefore(nets, h); else $('heronets').appendChild(nets);
+    if (mineOn || tokOn) window.scrollTo(0, 0);
+    else if (location.hash.length > 1 && $(location.hash.slice(1))) $(location.hash.slice(1)).scrollIntoView();
   }
   window.addEventListener('hashchange', view);
   view();
@@ -675,15 +702,20 @@ function t(key, v) {
     frac = frac.replace(/0+$/, '');
     return p[0] + (frac ? '.' + frac : '');
   }
-  var lookup = document.getElementById('lookup'), looked = '', lookSeq = 0;
+  var lookup = document.getElementById('lookup'), looked = '', lookSeq = 0, chosen = '';
   // Alamat lengkap boleh ditempel bersama spasi atau sebagai tautan explorer
   function addressIn(text) { var m = /0x[0-9a-fA-F]{40}(?![0-9a-fA-F])/.exec(text); return m ? m[0].toLowerCase() : ''; }
   function filter() {
     var address = addressIn(search.value), q = address || search.value.trim().toLowerCase(), shown = 0;
+    var everything = location.hash === '#tokens';
     Array.from(list.children).forEach(function (c) {
       var notMine = me ? c.dataset.creator !== me : c.dataset.old === '1';
       c.hidden = notMine || (q !== '' && c.dataset.find.indexOf(q) < 0);
-      if (!c.hidden) shown++;
+      if (!c.hidden && !everything) shown++;
+    });
+    Array.from(document.querySelectorAll('#alllist .token')).forEach(function (c) {
+      c.hidden = (chosen !== '' && c.dataset.net !== chosen) || (q !== '' && c.dataset.find.indexOf(q) < 0);
+      if (!c.hidden && everything) shown++;
     });
     nomatch.hidden = !(q && !shown) || !!address;
     var need = address && !shown ? address : '';
@@ -731,7 +763,107 @@ function t(key, v) {
     if (text !== undefined) e.textContent = text;
     return e;
   }
+  var colors = ['#22e57f', '#7dffb0', '#0fae62', '#a8f07a', '#3fd9b0'];
+  function chain(key) {
+    var net = NETS[key], reader = new ethers.providers.StaticJsonRpcProvider(net.rpc, net.id);
+    return { key: key, net: net, reader: reader,
+      factory: new ethers.Contract(net.factory, [
+        'function getTokenCount() view returns (uint256)',
+        'function allTokens(uint256) view returns (address)',
+        'function launches(address) view returns (address creator, address pool, uint256 positionId)'
+      ], reader),
+      box: net.info ? new ethers.Contract(net.info, INFO_ABI, reader) : { getInfo: async function () { return null; } } };
+  }
+  async function makeCard(at, i) {
+      var address = await at.factory.allTokens(i);
+      var tk = new ethers.Contract(address, [
+        'function name() view returns (string)',
+        'function symbol() view returns (string)'
+      ], at.reader);
+      var r = await Promise.all([tk.name(), tk.symbol(), at.box.getInfo(address).catch(function () { return null; }),
+        at.factory.launches(address).then(async function (l) {
+          return { creator: l.creator, cap: await marketCap(address, l.pool, at.net.weth, at.reader).catch(function () { return null; }) };
+        }).catch(function () { return null; })]);
+      var data = r[2], src = data && logoSrc(data.logo);
+      var card = el('div', 'card token');
+      card.dataset.creator = r[3] ? String(r[3].creator).toLowerCase() : '';
+      card.dataset.find = (r[0] + ' ' + r[1] + ' ' + address).toLowerCase();
+      var avatar = el('div', 'avatar', (Array.from(r[1])[0] || '?').toUpperCase());
+      avatar.style.background = colors[i % colors.length];
+      var info = el('div');
+      var open = el('a', 'open', r[0] + ' (' + r[1] + ')');
+      open.href = 'testnet.html?chain=' + at.key + '&token=' + address;
+      info.appendChild(open);
+      if (r[3] && r[3].cap !== null) info.appendChild(el('p', '', 'Market cap: ' + short(r[3].cap) + ' ' + (at.net.coin || 'ETH')));
+      info.appendChild(el('p', '', address.slice(0, 6) + '...' + address.slice(-4)));
+      if (src) { avatar = el('img', 'avatar'); avatar.src = src; avatar.alt = ''; }
+      if (data) {
+        if (data.description) info.appendChild(el('p', 'desc', data.description));
+        var links = el('div', 'links'); showLinks(links, data); info.appendChild(links);
+      }
+      info.appendChild(el('p', 'go', t('go')));
+      card.appendChild(avatar);
+      card.appendChild(info);
+      return card;
+    }
+
+  // Halaman "Token": keempat jaringan dibaca bersamaan, 20 token per jaringan tiap kali
+  var allmsg = document.getElementById('allmsg'), allmore = document.getElementById('allmore'), pages = null, busyAll = false;
+  async function loadAll() {
+    if (busyAll) return;
+    busyAll = true; allmore.disabled = true;
+    if (!pages) pages = Object.keys(NETS).map(function (key) {
+      var group = el('div', 'grid'); group.hidden = false; document.getElementById('alllist').appendChild(group);
+      return { key: key, next: null, group: group };
+    });
+    allmsg.hidden = false; allmsg.textContent = t('loading');
+    var failed = [];
+    await Promise.all(pages.map(async function (page) {
+      try {
+        var at = chain(page.key);
+        if (page.next === null) page.next = (await at.factory.getTokenCount()).toNumber() - 1;
+        var end = Math.max(-1, page.next - 20);
+        while (page.next > end) {
+          var batch = [];
+          for (var j = page.next; j > page.next - 5 && j > end; j--) batch.push(makeCard(at, j));
+          var cards = await Promise.all(batch);
+          cards.forEach(function (c) {
+            c.dataset.net = page.key;
+            var tag = el('span', 'netname', at.net.name); c.lastChild.insertBefore(tag, c.lastChild.firstChild);
+            page.group.appendChild(c);
+          });
+          page.next -= batch.length;
+          filter();
+        }
+      } catch (e) { failed.push(NETS[page.key].name); }
+    }));
+    var total = document.querySelectorAll('#alllist .token').length;
+    allmsg.textContent = failed.length ? t('somefail', { nets: failed.join(', ') }) : total ? '' : t('none');
+    allmsg.hidden = !allmsg.textContent;
+    allmore.hidden = !(failed.length || pages.some(function (p) { return p.next >= 0; }));
+    busyAll = false; allmore.disabled = false;
+    if (total) { search.hidden = false; document.getElementById('nosearch').hidden = true; }
+    filter();
+  }
+  allmore.onclick = loadAll;
+  [''].concat(Object.keys(NETS)).forEach(function (key) {
+    var b = el('button', key ? '' : 'on', key ? NETS[key].name.split(' ')[0] : t('alltok'));
+    b.type = 'button';
+    b.onclick = function () {
+      chosen = key;
+      Array.from(document.getElementById('filters').children).forEach(function (x) { x.className = x === b ? 'on' : ''; });
+      filter();
+    };
+    document.getElementById('filters').appendChild(b);
+  });
+  function openAll() {
+    if (location.hash === '#tokens') { if (!pages) loadAll(); }
+    filter();
+  }
+  window.addEventListener('hashchange', openAll);
+  openAll();
   try {
+    var current = chain(NET_KEY);
     var reader = new ethers.providers.StaticJsonRpcProvider(NET.rpc, NET.id);
     var factory = new ethers.Contract(FACTORY, [
       'function getTokenCount() view returns (uint256)',
@@ -743,40 +875,7 @@ function t(key, v) {
     document.getElementById('statn').textContent = n;
     var MAX = 30;
     count.textContent = total;
-    var colors = ['#22e57f', '#7dffb0', '#0fae62', '#a8f07a', '#3fd9b0'];
-    var box = NET.info ? new ethers.Contract(NET.info, INFO_ABI, reader) : { getInfo: async function () { return null; } };
-    var load = async function (i) {
-      var address = await factory.allTokens(i);
-      var tk = new ethers.Contract(address, [
-        'function name() view returns (string)',
-        'function symbol() view returns (string)'
-      ], reader);
-      var r = await Promise.all([tk.name(), tk.symbol(), box.getInfo(address).catch(function () { return null; }),
-        factory.launches(address).then(async function (l) {
-          return { creator: l.creator, cap: await marketCap(address, l.pool, NET.weth, reader).catch(function () { return null; }) };
-        }).catch(function () { return null; })]);
-      var data = r[2], src = data && logoSrc(data.logo);
-      var card = el('div', 'card token');
-      card.dataset.creator = r[3] ? String(r[3].creator).toLowerCase() : '';
-      card.dataset.find = (r[0] + ' ' + r[1] + ' ' + address).toLowerCase();
-      var avatar = el('div', 'avatar', (Array.from(r[1])[0] || '?').toUpperCase());
-      avatar.style.background = colors[i % colors.length];
-      var info = el('div');
-      var open = el('a', 'open', r[0] + ' (' + r[1] + ')');
-      open.href = 'testnet.html?chain=' + NET_KEY + '&token=' + address;
-      info.appendChild(open);
-      if (r[3] && r[3].cap !== null) info.appendChild(el('p', '', 'Market cap: ' + short(r[3].cap) + ' ' + COIN));
-      info.appendChild(el('p', '', address.slice(0, 6) + '...' + address.slice(-4)));
-      if (src) { avatar = el('img', 'avatar'); avatar.src = src; avatar.alt = ''; }
-      if (data) {
-        if (data.description) info.appendChild(el('p', 'desc', data.description));
-        var links = el('div', 'links'); showLinks(links, data); info.appendChild(links);
-      }
-      info.appendChild(el('p', 'go', t('go')));
-      card.appendChild(avatar);
-      card.appendChild(info);
-      return card;
-    };
+    var load = function (i) { return makeCard(current, i); };
     // Dimuat 5 sekaligus, urut dari yang terbaru. Satu token gagal tidak menghentikan yang lain.
     var failed = 0, end = Math.max(0, n - MAX);
     for (var i = n - 1; i >= end; i -= 5) {
