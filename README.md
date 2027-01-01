@@ -4,6 +4,8 @@
 
 Website: https://clawink.vercel.app/
 
+New to crypto? Start with the step-by-step practice guide: https://clawink.vercel.app/belajar.html
+
 > ⚠️ **Testnet only. Not audited.** Use test money and a practice wallet. Do not use these contracts with real funds.
 
 ## How it works
@@ -29,7 +31,10 @@ Website: https://clawink.vercel.app/
 
 - Create, buy, and sell from the website
 - A page for each token with price, market cap, and a shareable link
-- Token list with search
+- Price chart (line or candles; 1h, 24h, 7d, all) and recent trades, read directly from the pool. Long histories may be shown only in part, because public RPC servers limit how far back they can be read
+- Token list, search by name or symbol on the selected network, and search by token address across all four networks (tokens from the current ClawInk contracts only)
+- "My tokens" view for creators
+- A learn page for first-time users: wallet, test money, connecting, creating and trading
 - Optional logo, description, and social links, stored on-chain and editable only by the creator
 - Safety check read from the blockchain: locked liquidity, fixed supply, creator wallet balance
 - Wallet connection for injected wallets (tested with MetaMask on all four networks and OKX Wallet on Arbitrum Sepolia)
