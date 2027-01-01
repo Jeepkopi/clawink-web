@@ -51,10 +51,29 @@ var SOURCES = [
 ];
 var $ = function (id) { return document.getElementById(id); };
 var notes = [], address = '';
-function note(x) { notes.push(String(x && x.message || x).slice(0, 200)); $('log').textContent = notes.slice(-6).join('\n'); }
+function note(x) { notes.push(String(x && x.message || x).slice(0, 200)); $('log').textContent = notes.slice(-18).join('\n'); }
 function say(x) { $('status').textContent = x; }
 window.addEventListener('error', function (e) { note(e.message); });
 window.addEventListener('unhandledrejection', function (e) { note(e.reason); });
+
+var t0 = Date.now(), seen = {};
+function step(x) { note(Math.round((Date.now() - t0) / 1000) + 'd ' + x); }
+// hanya nama pesan yang dicatat, isinya tidak (supaya email/kode tidak ikut tampil)
+window.addEventListener('message', function (e) {
+  if (!/walletconnect|reown/.test(e.origin)) return;
+  var d = e.data || {}, ty = String(d.type || '');
+  if (!ty || seen[ty]) return;
+  seen[ty] = 1;
+  var why = /ERROR/.test(ty) && d.payload && d.payload.message ? ': ' + d.payload.message : '';
+  step('dari frame: ' + ty.replace('@w3m-', '') + why);
+});
+setTimeout(function () {
+  var f = document.querySelector('iframe[src*="secure."]');
+  step('frame aman: ' + (f ? 'ada' : 'tidak ada') + ' | cookie: ' + (navigator.cookieEnabled ? 'aktif' : 'mati'));
+  fetch('https://api.web3modal.org/appkit/v1/project-origins?projectId=' + ID + '&st=appkit&sv=html-ethers5-' + V)
+    .then(function (r) { return r.text().then(function (x) { step('izin domain ' + r.status + ': ' + x.slice(0, 150)); }); })
+    .catch(function (e) { step('izin domain gagal dicek: ' + e.message); });
+}, 8000);
 
 async function balance() {
   if (!address) return;
