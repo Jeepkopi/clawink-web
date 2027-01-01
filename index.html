@@ -34,6 +34,9 @@
   .stats b{display:block;font-size:23px;margin-top:2px}
   .stats em{display:block;font-style:normal;color:#7d9186;font-size:11px}
   section{padding-top:30px;scroll-margin-top:8px}
+  /* Saat mencari, hasil naik ke dekat kolom cari */
+  body.searching .hero,body.searching .learn,body.searching .stats{display:none}
+  #lookup a{display:block;color:#7dffb0;border:1px solid #2a4a37;border-radius:12px;padding:12px;margin-top:6px;font-weight:700;text-decoration:none}
   h2{font-size:20px;margin-bottom:12px}
   .grid{display:grid;gap:10px}
   .num{width:34px;height:34px;border-radius:10px;background:#22e57f;color:#04140b;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
@@ -102,6 +105,7 @@
       <button id="mine" type="button" data-t="mine" hidden></button>
       <p class="muted" id="minemsg" hidden></p>
       <p class="muted" id="nomatch" data-t="nomatch" hidden></p>
+      <p class="muted" id="lookup" aria-live="polite" hidden></p>
       <div class="grid" id="list" style="margin-top:10px"></div>
     </section>
     <section id="cara">
@@ -321,6 +325,10 @@ var TEXT = {
 "Ver todos los tokens",
 "Hiện tất cả token"
 ],
+"finding": ["Mencari di semua jaringan...","Searching all networks...","正在搜索所有网络...","Buscando en todas las redes...","Đang tìm trên mọi mạng..."],
+"foundon": ["Ketemu di {net}. Ketuk untuk membuka →","Found on {net}. Tap to open →","在 {net} 找到。点击打开 →","Encontrado en {net}. Toca para abrir →","Tìm thấy trên {net}. Chạm để mở →"],
+"notclaw": ["Token ini tidak ditemukan di ClawInk versi sekarang. Pastikan yang disalin alamat token, bukan alamat dompet.","This token was not found on the current ClawInk. Make sure you copied the token address, not a wallet address.","当前版本的 ClawInk 找不到此代币。请确认复制的是代币地址，而不是钱包地址。","No se encontró este token en la versión actual de ClawInk. Asegúrate de copiar la dirección del token, no la de la billetera.","Không tìm thấy token này trên ClawInk hiện tại. Hãy chắc rằng bạn đã sao chép địa chỉ token, không phải địa chỉ ví."],
+"findfail": ["Belum bisa memeriksa semua jaringan. Coba tempel lagi sebentar lagi.","Could not check every network. Paste it again in a moment.","暂时无法检查所有网络。请稍后再粘贴一次。","No se pudieron revisar todas las redes. Vuelve a pegarla en un momento.","Chưa kiểm tra được mọi mạng. Hãy dán lại sau ít phút."],
 "nomatch": [
 "Tidak ada token yang cocok.",
 "No matching token.",
@@ -654,16 +662,53 @@ function t(key, v) {
     frac = frac.replace(/0+$/, '');
     return p[0] + (frac ? '.' + frac : '');
   }
+  var lookup = document.getElementById('lookup'), looked = '', lookSeq = 0;
+  // Alamat lengkap boleh ditempel bersama spasi atau sebagai tautan explorer
+  function addressIn(text) { var m = /0x[0-9a-fA-F]{40}(?![0-9a-fA-F])/.exec(text); return m ? m[0].toLowerCase() : ''; }
   function filter() {
-    var q = search.value.trim().toLowerCase(), shown = 0;
+    var address = addressIn(search.value), q = address || search.value.trim().toLowerCase(), shown = 0;
     Array.from(list.children).forEach(function (c) {
       var notMine = me ? c.dataset.creator !== me : c.dataset.old === '1';
       c.hidden = notMine || (q !== '' && c.dataset.find.indexOf(q) < 0);
       if (!c.hidden) shown++;
     });
-    nomatch.hidden = !(q && !shown);
+    nomatch.hidden = !(q && !shown) || !!address;
+    var need = address && !shown ? address : '';
+    if (need !== looked) { looked = need; find(need); }
   }
-  search.oninput = filter;
+  // Token tidak ada di daftar: tanyakan ke factory di tiap jaringan, mulai dari yang sedang dipilih
+  async function find(address) {
+    var seq = ++lookSeq, failed = false;
+    lookup.hidden = !address;
+    if (!address) return;
+    lookup.textContent = t('finding');
+    var keys = [NET_KEY].concat(Object.keys(NETS).filter(function (k) { return k !== NET_KEY; }));
+    for (var i = 0; i < keys.length; i++) {
+      var net = NETS[keys[i]];
+      try {
+        var f = new ethers.Contract(net.factory, ['function launches(address) view returns (address creator, address pool, uint256 positionId)'],
+          new ethers.providers.StaticJsonRpcProvider(net.rpc, net.id));
+        var l = await f.launches(address);
+        if (seq !== lookSeq) return;
+        if (/^0x0{40}$/.test(l.pool)) continue;
+        var a = document.createElement('a');
+        a.href = 'testnet.html?chain=' + keys[i] + '&token=' + address;
+        a.textContent = t('foundon', { net: net.name });
+        lookup.textContent = ''; lookup.appendChild(a);
+        return;
+      } catch (e) { failed = true; }
+      if (seq !== lookSeq) return;
+    }
+    // Kalau ada jaringan yang gagal dibaca, boleh dicoba lagi
+    if (failed) looked = '';
+    lookup.textContent = t(failed ? 'findfail' : 'notclaw');
+  }
+  search.oninput = function () {
+    var on = !!search.value.trim();
+    if (on && !document.body.classList.contains('searching')) window.scrollTo(0, 0);
+    document.body.classList.toggle('searching', on);
+    filter();
+  };
   var mine = document.getElementById('mine'), minemsg = document.getElementById('minemsg'), me = null;
   function say(text) { minemsg.textContent = text; minemsg.hidden = !text; }
   var FACTORY = NET.factory;
@@ -728,6 +773,7 @@ function t(key, v) {
       search.hidden = !list.children.length; document.getElementById('nosearch').hidden = !search.hidden;
       filter();
     }
+    if (!n) { search.hidden = false; document.getElementById('nosearch').hidden = true; }
     if (n > MAX) count.textContent = total + t('showing', { n: MAX });
     if (failed) count.textContent += t('failed');
 
