@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ClawInk - Coba login</title>
+<style>
+  body{margin:0;background:#070b09;color:#eef7f1;font:15px/1.5 system-ui,sans-serif}
+  .wrap{max-width:440px;margin:0 auto;padding:20px 16px}
+  h1{font-size:22px;margin:0 0 4px}
+  .muted{color:#8ea598;font-size:13px}
+  section{background:#101713;border:1px solid #1d2a23;border-radius:16px;padding:16px;margin-top:14px}
+  button{width:100%;padding:13px;border-radius:14px;border:0;background:#22e57f;color:#04140b;font:inherit;font-weight:700;margin-top:10px}
+  button.alt{background:#0d1611;color:#eef7f1;border:1px solid #2a4435}
+  button:disabled{opacity:.45}
+  dt{color:#8ea598;font-size:13px;margin-top:10px}
+  dd{margin:0;word-break:break-all}
+  #log{white-space:pre-wrap;word-break:break-word;font-size:12px;color:#8ea598}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Coba login</h1>
+  <p class="muted">Halaman percobaan. Hanya jaringan latihan Base Sepolia. Jangan kirim uang asli ke wallet yang dibuat di sini.</p>
+  <section>
+    <div id="status" role="status">Memuat pustaka login...</div>
+    <button id="login" type="button" disabled>Login dengan X atau Google</button>
+    <div id="me" hidden>
+      <dl>
+        <dt>Masuk lewat</dt><dd id="via">-</dd>
+        <dt>Alamat wallet</dt><dd id="addr">-</dd>
+        <dt>Saldo uang mainan</dt><dd id="bal">-</dd>
+      </dl>
+      <button id="copy" class="alt" type="button">Salin alamat</button>
+      <button id="reload" class="alt" type="button">Cek saldo lagi</button>
+      <button id="logout" class="alt" type="button">Keluar</button>
+    </div>
+  </section>
+  <section><div class="muted">Catatan teknis (kalau ada masalah, screenshot bagian ini)</div><div id="log">-</div></section>
+</div>
+<script type="module">
+var ID = '319a885b1125ac608f73f2d4adcaaf4a', V = '1.8.24';
+var RPC = 'https://sepolia.base.org';
+var NET = { id: 84532, caipNetworkId: 'eip155:84532', chainNamespace: 'eip155', name: 'Base Sepolia', testnet: true,
+  nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 }, rpcUrls: { default: { http: [RPC] } },
+  blockExplorers: { default: { name: 'BaseScan', url: 'https://sepolia.basescan.org' } } };
+var SOURCES = [
+  ['https://esm.sh/@reown/appkit@' + V, 'https://esm.sh/@reown/appkit-adapter-ethers5@' + V],
+  ['https://cdn.jsdelivr.net/npm/@reown/appkit@' + V + '/+esm', 'https://cdn.jsdelivr.net/npm/@reown/appkit-adapter-ethers5@' + V + '/+esm']
+];
+var $ = function (id) { return document.getElementById(id); };
+var notes = [], address = '';
+function note(x) { notes.push(String(x && x.message || x).slice(0, 200)); $('log').textContent = notes.slice(-6).join('\n'); }
+function say(x) { $('status').textContent = x; }
+window.addEventListener('error', function (e) { note(e.message); });
+window.addEventListener('unhandledrejection', function (e) { note(e.reason); });
+
+async function balance() {
+  if (!address) return;
+  $('bal').textContent = '...';
+  try {
+    var r = await fetch(RPC, { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_getBalance', params: [address, 'latest'] }) });
+    var wei = BigInt((await r.json()).result);
+    $('bal').textContent = (Number(wei / 10000000000000n) / 100000).toFixed(5) + ' ETH';
+  } catch (e) { $('bal').textContent = 'gagal dibaca'; note(e); }
+}
+
+function show(kit, a) {
+  var on = !!(a && a.isConnected && a.address);
+  address = on ? a.address : '';
+  $('me').hidden = !on; $('login').hidden = on;
+  if (!on) { say('Siap. Ketuk tombol login.'); return; }
+  var info = a.embeddedWalletInfo || {}, user = info.user || {};
+  $('via').textContent = (info.authProvider || 'wallet') + (user.username ? ' (' + user.username + ')' : '');
+  $('addr').textContent = address;
+  say('Berhasil masuk.');
+  balance();
+}
+
+async function start() {
+  for (var i = 0; i < SOURCES.length; i++) {
+    try {
+      var core = await import(SOURCES[i][0]), ad = await import(SOURCES[i][1]);
+      var kit = core.createAppKit({
+        adapters: [new ad.Ethers5Adapter()], networks: [NET], defaultNetwork: NET, projectId: ID,
+        metadata: { name: 'ClawInk', description: 'Token launcher (testnet)', url: location.origin, icons: [] },
+        features: { email: false, socials: ['x', 'google'], analytics: false },
+        defaultAccountTypes: { eip155: 'eoa' },
+        enableWalletConnect: false, enableInjected: false, enableCoinbase: false, allWallets: 'HIDE'
+      });
+      note('Pustaka dimuat dari ' + new URL(SOURCES[i][0]).host);
+      kit.subscribeAccount(function (a) { show(kit, a); }, 'eip155');
+      $('login').onclick = function () { Promise.resolve(kit.open()).catch(note); };
+      $('logout').onclick = function () { Promise.resolve(kit.disconnect()).catch(note); };
+      $('login').disabled = false;
+      say('Siap. Ketuk tombol login.');
+      return;
+    } catch (e) { note(new URL(SOURCES[i][0]).host + ': ' + (e.message || e)); }
+  }
+  say('Pustaka login tidak bisa dimuat. Screenshot catatan di bawah.');
+}
+$('copy').onclick = function () {
+  navigator.clipboard.writeText(address).then(function () { say('Alamat tersalin.'); }, function () { say('Tidak bisa menyalin.'); });
+};
+$('reload').onclick = balance;
+start();
+</script>
+</body>
+</html>
