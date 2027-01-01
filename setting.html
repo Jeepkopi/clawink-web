@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ClawInk Settings</title><script>try{if(localStorage.getItem('theme')==='light')document.documentElement.classList.add('light')}catch(e){}</script><style>
+  :root{--b070b09:#070b09;--teef7f1:#eef7f1;--b101713:#101713;--b1d2a23:#1d2a23;--b1d3327:#1d3327;--b124a2c:#124a2c;--b0b120e:#0b120e;--tffcf6b:#ffcf6b;--b5c4816:#5c4816;--t22e57f:#22e57f;--ta9bcb1:#a9bcb1;--b2a4435:#2a4435;--b0d1611:#0d1611;--b22e57f:#22e57f;--t04130a:#04130a;--b0e1511:#0e1511;--b1a261f:#1a261f;--t8ea598:#8ea598;--t7d9186:#7d9186;--t04140b:#04140b;--t7dffb0:#7dffb0;--b2a4a37:#2a4a37;--t6f857a:#6f857a;--b0b110e:#0b110e;--b171309:#171309}
+  html.light{color-scheme:light;--b070b09:#f2f7f4;--teef7f1:#111d15;--b101713:#fdfefe;--b1d2a23:#dbe6e0;--b1d3327:#d8e9e0;--b124a2c:#b5e3ca;--b0b120e:#fdfefe;--tffcf6b:#9c721c;--b5c4816:#e3d6b5;--t22e57f:#117440;--ta9bcb1:#43564b;--b2a4435:#c0d8ca;--b0d1611:#fdfefe;--b22e57f:#22e57f;--t04130a:#04130a;--b0e1511:#fdfefe;--b1a261f:#dbe6df;--t8ea598:#5a7164;--t7d9186:#62746a;--t04140b:#04140b;--t7dffb0:#117438;--b2a4a37:#bedac9;--t6f857a:#61756b;--b0b110e:#fafcfb;--b171309:#fefefd}
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--b070b09);color:var(--teef7f1);font:16px/1.5 system-ui,sans-serif;padding-bottom:100px}
+  [hidden]{display:none!important}
+  .wrap{max-width:520px;margin:0 auto;padding:0 16px}
+  button{font:inherit;color:inherit;cursor:pointer}
+  .top{display:flex;align-items:center;gap:10px;padding-top:16px;padding-bottom:14px}
+  .top svg{flex:none}
+  #search,.fakesearch{flex:1;min-width:0;background:var(--b101713);color:var(--teef7f1);border:1px solid var(--b1d2a23);border-radius:14px;padding:11px 12px;font:inherit;font-size:14px}
+  #lang{flex:none;background:transparent;border:1px solid var(--b1d2a23);border-radius:12px;padding:10px 11px;font-size:13px;font-weight:700}
+  .hero{position:relative;overflow:hidden;border:1px solid var(--b1d3327);border-radius:24px;padding:20px 18px;background:radial-gradient(circle at 88% 20%,var(--b124a2c) 0,var(--b0b120e) 62%)}
+  .badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tffcf6b);border:1px solid var(--b5c4816);border-radius:99px;padding:4px 9px}
+  h1{font-size:clamp(28px,9vw,36px);line-height:1.12;margin-top:14px;letter-spacing:-.02em;max-width:62%;min-height:2.3em}
+  h1 span{display:block;color:var(--t22e57f)}
+  .lead{color:var(--ta9bcb1);font-size:14px;max-width:60%;margin-top:10px;min-height:84px}
+  .art{position:absolute;right:0;top:46px;width:40%;max-width:170px}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;position:relative}
+  .cta a{display:flex;align-items:center;gap:8px;border-radius:14px;padding:13px 12px;font-weight:700;font-size:14px;text-decoration:none;color:var(--teef7f1);border:1px solid var(--b2a4435);background:var(--b0d1611)}
+  .cta a.g{background:var(--b22e57f);border-color:var(--b22e57f);color:var(--t04130a)}
+  .nets{display:flex;gap:7px;overflow-x:auto;padding:14px 0 4px}
+  .nets button{flex:none;background:transparent;border:1px solid var(--b1d2a23);border-radius:99px;padding:8px 12px;font-size:13px;color:var(--ta9bcb1)}
+  .nets button.on{border-color:var(--b22e57f);color:var(--t22e57f);font-weight:700}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .stats div,.card{background:var(--b0e1511);border:1px solid var(--b1a261f);border-radius:18px;padding:14px}
+  .stats small{display:block;color:var(--t8ea598);font-size:12px}
+  .stats b{display:block;font-size:23px;margin-top:2px}
+  .stats em{display:block;font-style:normal;color:var(--t7d9186);font-size:11px}
+  section{padding-top:30px;scroll-margin-top:8px}
+  h2{font-size:20px;margin-bottom:12px}
+  .grid{display:grid;gap:10px}
+  .num{width:34px;height:34px;border-radius:10px;background:var(--b22e57f);color:var(--t04140b);font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+  .card p,.muted{color:var(--t8ea598);font-size:14px}
+  .fee{font-size:36px;font-weight:800;color:var(--t22e57f)}
+  .token{display:flex;gap:12px;align-items:center;position:relative}
+  .token:active{border-color:var(--b22e57f)}
+  .avatar{flex:none;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--t04140b)}
+  img.avatar{object-fit:cover}
+  .token div:last-child{min-width:0;overflow-wrap:anywhere}
+  .token a{display:block;font-size:13px;color:var(--t7dffb0)}
+  .token a.open{color:inherit;font-size:16px;font-weight:700;text-decoration:none}
+  .token a.open::after{content:"";position:absolute;inset:0;border-radius:18px}
+  .token .links a{position:relative;z-index:1;width:fit-content}
+  .token .desc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .token .go{color:var(--t22e57f);font-weight:700}
+  #mine{width:100%;background:transparent;color:var(--t7dffb0);border:1px solid var(--b2a4a37);border-radius:12px;padding:12px;margin-top:10px;font-weight:700}
+  #mine.on{background:var(--b22e57f);border-color:var(--b22e57f);color:var(--t04140b)}
+  footer{padding-top:30px;color:var(--t6f857a);font-size:13px;text-align:center}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;height:74px;background:var(--b0b110e);border-top:1px solid var(--b1d2a23);display:flex;justify-content:center}
+  .tabs>*{flex:1;max-width:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;line-height:1.2;text-align:center;color:var(--t8ea598);text-decoration:none;background:none;border:0;padding:0 2px}
+  .tabs .first{color:var(--teef7f1)}
+  .tabs .fab{justify-content:flex-start;margin-top:-22px;color:var(--t22e57f);font-weight:700}
+  .fab i{width:58px;height:58px;border-radius:50%;background:var(--b22e57f);color:var(--t04130a);display:grid;place-items:center;box-shadow:0 0 0 6px var(--b070b09),0 0 24px #22e57f66}
+  .sheet{position:fixed;inset:0;z-index:9;background:#000b;display:flex;align-items:flex-end;justify-content:center}
+  .sheet>div{width:100%;max-width:520px;background:var(--b0e1511);border-radius:24px 24px 0 0;padding:20px 22px 22px}
+  .sheet b{display:block;font-size:19px;margin-bottom:10px}
+  .sheet button,.sheet a{display:flex;justify-content:space-between;width:100%;background:none;border:0;border-top:1px solid var(--b1d2a23);padding:14px 4px;font-size:16px;color:var(--teef7f1);text-decoration:none;text-align:left}
+  .sheet button.on{color:var(--t22e57f);font-weight:700}
+  .sheet .muted{padding-top:10px;font-size:12px}
+
+.step .head{display:flex;align-items:center;gap:12px;margin-bottom:8px}.step .num{margin:0;flex:none}.step h3{flex:1}
+.step p b,.danger li b{color:var(--teef7f1)}
+.intro{border:1px solid var(--b1d3327);border-radius:24px;padding:20px 18px;background:radial-gradient(circle at 88% 20%,var(--b124a2c) 0,var(--b0b120e) 62%)}
+.intro h1{max-width:none;min-height:0;margin-top:12px;font-size:30px}.intro h1 span{color:var(--t22e57f)}.intro p{color:var(--ta9bcb1);font-size:14px;margin-top:8px}
+.fx{margin-top:12px}.fx a{display:flex;flex-direction:column;border:1px solid var(--b2a4435);border-radius:12px;padding:10px 12px;margin-top:8px;text-decoration:none;color:var(--teef7f1);font-size:14px}
+.fx small{color:var(--t7dffb0)}.fx i{font-style:normal;font-size:11px;font-weight:700;color:var(--t04130a);background:var(--b22e57f);border-radius:99px;padding:2px 8px;margin-left:4px}
+.fx em{display:block;font-style:normal;color:var(--t7d9186);font-size:12px;margin-top:10px}
+.danger{border-color:var(--b5c4816);background:var(--b171309)}.danger h3{color:var(--tffcf6b)}.danger ul{padding:8px 0 0 18px;color:var(--ta9bcb1);font-size:14px}
+.go{display:block;text-align:center;background:var(--b22e57f);color:var(--t04130a);font-weight:800;border-radius:14px;padding:14px;text-decoration:none;margin-top:12px}
+  html.light #chart [fill="#eef7f1"]{fill:#10201a}
+  html.light .sheet,html.light .sheet a{color-scheme:light}
+
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px}
+  .box h2{font-size:16px;margin-bottom:10px}
+  .pick{background:transparent;border:1px solid var(--line);border-radius:99px;padding:9px 14px;font-size:14px}
+  .pick.on{border-color:#22e57f;background:#22e57f;color:#04140b;font-weight:700}
+  .wide{display:block;width:100%;text-align:center;border:0;border-radius:14px;padding:13px;margin-top:8px;background:#22e57f;color:#04140b;font-weight:700;text-decoration:none}
+  .line{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+  .line:first-of-type{border-top:0}
+  .soon{font-size:12px;color:var(--soft);white-space:nowrap}
+  .small{color:var(--soft);font-size:13px;overflow-wrap:anywhere}
+  .tabs .first{color:var(--soft)}
+  .tabs .here{color:var(--ink)}
+  :root{--card:#0e1511;--line:#1d2a23;--soft:#8ea598;--ink:#eef7f1}
+  html.light{--card:#ffffff;--line:#d8e6de;--soft:#55685e;--ink:#10201a}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="display:flex;align-items:center;gap:10px;padding:16px 0 4px"><svg width="34" height="34" viewBox="28 12 144 186" aria-hidden="true"><path d="M100 14c32 46 66 78 66 116a66 66 0 0 1-132 0c0-38 34-70 66-116z" fill="#22e57f"/><path fill="#070b09" d="M84 82c-4 34-14 60-30 84 24-18 38-48 42-80zM112 88c-2 40-12 70-28 98 26-22 42-56 42-94zM140 108c-2 26-10 46-22 66 20-16 32-38 34-62z"/></svg><b style="font-size:22px" data-t="title"></b></div>
+  <div class="box"><h2>🌐 <span data-t="lang"></span></h2><div class="row" id="langs"></div></div>
+  <div class="box"><h2>🌙 <span data-t="theme"></span></h2><div class="row"><button type="button" class="pick" id="dark" data-t="dark"></button><button type="button" class="pick" id="lightbtn" data-t="light"></button></div></div>
+  <div class="box"><h2>👛 <span data-t="wallet"></span></h2>
+    <div class="small" id="who" aria-live="polite"></div>
+    <button type="button" class="wide" id="connect" data-t="connect"></button>
+    <button type="button" class="wide" id="forget" data-t="forget" hidden></button>
+    <div id="apps" hidden><a class="wide" id="mm" href="#" data-t="mm"></a><a class="wide" id="okx" href="#" data-t="okx"></a></div>
+  </div>
+  <div class="box"><h2>🔗 <span data-t="social"></span></h2>
+    <div class="line"><span>X / Telegram ClawInk</span><span class="soon" data-t="soon"></span></div>
+    <div class="line"><span data-t="socialin"></span><span class="soon" data-t="soon"></span></div>
+  </div>
+  <div class="box"><h2>📘 <span data-t="help"></span></h2>
+    <a class="line" href="belajar.html"><span data-t="learn"></span><span>›</span></a>
+    <a class="line" href="home.html#cara"><span data-t="how"></span><span>›</span></a>
+    <a class="line" href="home.html#fee"><span data-t="fees"></span><span>›</span></a>
+    <a class="line" href="home.html#aman"><span data-t="safe"></span><span>›</span></a>
+  </div>
+</div>
+<nav class="tabs">
+  <a href="home.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span></span></a>
+  <a href="home.html#tokens"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 7h10M10 12h10M10 17h10M5 7h.01M5 12h.01M5 17h.01"/></svg><span></span></a>
+  <a class="fab" href="testnet.html#createbox"><i><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3.6 2 5 6 4 11l-2 2h-4l-2-2C7 9 8.4 5 12 3z"/><circle cx="12" cy="9.5" r="1.7"/><path d="M8.2 12.5L5 15.5V19l4-2M15.8 12.5l3.2 3V19l-4-2M10.5 19v2M13.5 19v2"/></svg></i><span>Launch</span></a>
+  <a href="home.html#mine"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15a1 1 0 011 1v10H5a1 1 0 01-1-1zM4 8l11-4v4M16 14h1"/></svg><span></span></a>
+  <a class="here" href="setting.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/><circle cx="12" cy="12" r="7"/></svg><span data-t="title"></span></a>
+</nav>
+<script>
+var T={"title":["Setting","Settings","设置","Ajustes","Cài đặt"],"lang":["Bahasa","Language","语言","Idioma","Ngôn ngữ"],
+"theme":["Tampilan","Appearance","外观","Apariencia","Giao diện"],"dark":["Gelap","Dark","深色","Oscuro","Tối"],"light":["Terang","Light","浅色","Claro","Sáng"],
+"wallet":["Dompet","Wallet","钱包","Billetera","Ví"],"connect":["Sambungkan dompet","Connect wallet","连接钱包","Conectar billetera","Kết nối ví"],
+"forget":["Putuskan","Disconnect","断开连接","Desconectar","Ngắt kết nối"],"none":["Belum tersambung","Not connected","未连接","Sin conectar","Chưa kết nối"],
+"on":["Tersambung: ","Connected: ","已连接：","Conectada: ","Đã kết nối: "],"fail":["Belum tersambung. Coba lagi.","Not connected. Try again.","未连接。请重试。","No se conectó. Inténtalo de nuevo.","Chưa kết nối. Hãy thử lại."],
+"mm":["Buka di MetaMask","Open in MetaMask","在 MetaMask 中打开","Abrir en MetaMask","Mở trong MetaMask"],"okx":["Buka di OKX Wallet","Open in OKX Wallet","在 OKX Wallet 中打开","Abrir en OKX Wallet","Mở trong OKX Wallet"],
+"social":["Media sosial","Social media","社交媒体","Redes sociales","Mạng xã hội"],"socialin":["Konek X / Telegram","Connect X / Telegram","连接 X / Telegram","Conectar X / Telegram","Kết nối X / Telegram"],
+"soon":["Segera hadir","Coming soon","即将推出","Próximamente","Sắp có"],"help":["Bantuan","Help","帮助","Ayuda","Trợ giúp"],
+"learn":["Belajar dari nol","Learn from zero","从零开始学","Aprende desde cero","Học từ đầu"],"how":["Cara kerja","How it works","如何运作","Cómo funciona","Cách hoạt động"],
+"fees":["Fee","Fees","手续费","Comisiones","Phí"],"safe":["Sebelum memakai","Before you use it","使用前须知","Antes de usarlo","Trước khi sử dụng"]};
+var NAV=[["Beranda","Home","首页","Inicio","Trang chủ"],["Token","Tokens","代币","Tokens","Token"],["Launch","Launch","发布","Lanzar","Phát hành"],["Token saya","My tokens","我的代币","Mis tokens","Token của tôi"]];
+var LANGS=[["id","Indonesia"],["en","English"],["zh","中文"],["es","Español"],["vi","Tiếng Việt"]];
+function $(i){return document.getElementById(i)}
+function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function put(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+var LANG=LANGS.some(function(l){return l[0]===get('lang')})?get('lang'):'en',account='',failed=false;
+function n(){return LANGS.map(function(l){return l[0]}).indexOf(LANG)}
+function paint(){var i=n();document.documentElement.lang=LANG;
+ Array.from(document.querySelectorAll('[data-t]')).forEach(function(e){e.textContent=T[e.getAttribute('data-t')][i]});
+ // label menu bawah selain Setting
+ Array.from(document.querySelectorAll('.tabs>a')).slice(0,4).forEach(function(a,k){var x=a.lastElementChild&&a.lastElementChild.tagName==='SPAN'?a.lastElementChild:a.lastChild;x.textContent=NAV[k][i]});
+ $('langs').textContent='';LANGS.forEach(function(l){var b=document.createElement('button');b.type='button';b.className='pick'+(l[0]===LANG?' on':'');b.textContent=l[1];
+  b.onclick=function(){LANG=l[0];put('lang',l[0]);paint()};$('langs').appendChild(b)});
+ var isLight=document.documentElement.classList.contains('light');
+ $('lightbtn').className='pick'+(isLight?' on':'');$('dark').className='pick'+(isLight?'':' on');
+ $('who').textContent=account?T.on[i]+account.slice(0,6)+'...'+account.slice(-4):(failed?T.fail[i]:T.none[i]);
+ var has=!!window.ethereum;$('connect').hidden=!has||!!account;$('forget').hidden=!account;$('apps').hidden=has;}
+function theme(v){document.documentElement.classList.toggle('light',v==='light');put('theme',v);paint()}
+$('dark').onclick=function(){theme('dark')};$('lightbtn').onclick=function(){theme('light')};
+$('connect').onclick=async function(){failed=false;try{account=(await window.ethereum.request({method:'eth_requestAccounts'}))[0]||'';if(account)put('wallet','1')}catch(e){failed=true}paint()};
+$('forget').onclick=function(){account='';put('wallet','0');paint()};
+$('mm').href='https://metamask.app.link/dapp/'+location.host+location.pathname;
+$('okx').href='https://web3.okx.com/download?deeplink='+encodeURIComponent('okx://wallet/dapp/url?dappUrl='+encodeURIComponent('https://'+location.host+location.pathname));
+paint();
+(async function(){try{if(window.ethereum&&get('wallet')!=='0'){account=(await window.ethereum.request({method:'eth_accounts'}))[0]||'';paint()}}catch(e){}})();
+</script></body></html>

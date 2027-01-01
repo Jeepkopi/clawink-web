@@ -5,34 +5,37 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20208%22%3E%3Cpath%20d%3D%22M100%2014c32%2046%2066%2078%2066%20116a66%2066%200%200%201-132%200c0-38%2034-70%2066-116z%22%20fill%3D%22%2322e57f%22/%3E%3Cpath%20fill%3D%22%23070b09%22%20d%3D%22M84%2082c-4%2034-14%2060-30%2084%2024-18%2038-48%2042-80zM112%2088c-2%2040-12%2070-28%2098%2026-22%2042-56%2042-94zM140%20108c-2%2026-10%2046-22%2066%2020-16%2032-38%2034-62z%22/%3E%3C/svg%3E">
 <title>ClawInk</title>
-<style>
+<script>try{if(localStorage.getItem('theme')==='light')document.documentElement.classList.add('light')}catch(e){}</script><style>
+  :root{--b070b09:#070b09;--teef7f1:#eef7f1;--b101713:#101713;--b1d2a23:#1d2a23;--b1d3327:#1d3327;--b124a2c:#124a2c;--b0b120e:#0b120e;--tffcf6b:#ffcf6b;--b5c4816:#5c4816;--t22e57f:#22e57f;--ta9bcb1:#a9bcb1;--b2a4435:#2a4435;--b0d1611:#0d1611;--b22e57f:#22e57f;--t04130a:#04130a;--b0e1511:#0e1511;--b1a261f:#1a261f;--t8ea598:#8ea598;--t7d9186:#7d9186;--t7dffb0:#7dffb0;--b2a4a37:#2a4a37;--t04140b:#04140b;--t6f857a:#6f857a;--b0b110e:#0b110e}
+  html.light{color-scheme:light;--b070b09:#f2f7f4;--teef7f1:#111d15;--b101713:#fdfefe;--b1d2a23:#dbe6e0;--b1d3327:#d8e9e0;--b124a2c:#b5e3ca;--b0b120e:#fdfefe;--tffcf6b:#9c721c;--b5c4816:#e3d6b5;--t22e57f:#117440;--ta9bcb1:#43564b;--b2a4435:#c0d8ca;--b0d1611:#fdfefe;--b22e57f:#22e57f;--t04130a:#04130a;--b0e1511:#fdfefe;--b1a261f:#dbe6df;--t8ea598:#5a7164;--t7d9186:#62746a;--t7dffb0:#117438;--b2a4a37:#bedac9;--t04140b:#04140b;--t6f857a:#61756b;--b0b110e:#fafcfb}
+
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
-  body{background:#070b09;color:#eef7f1;font:16px/1.5 system-ui,sans-serif;padding-bottom:100px}
+  body{background:var(--b070b09);color:var(--teef7f1);font:16px/1.5 system-ui,sans-serif;padding-bottom:100px}
   [hidden]{display:none!important}
   .wrap{max-width:520px;margin:0 auto;padding:0 16px}
   button{font:inherit;color:inherit;cursor:pointer}
   .top{display:flex;align-items:center;gap:10px;padding-top:16px;padding-bottom:14px}
   .top svg{flex:none}
-  #search,.fakesearch{flex:1;min-width:0;background:#101713;color:#eef7f1;border:1px solid #1d2a23;border-radius:14px;padding:11px 12px;font:inherit;font-size:14px}
-  #lang{flex:none;background:transparent;border:1px solid #1d2a23;border-radius:12px;padding:10px 11px;font-size:13px;font-weight:700}
-  .hero{position:relative;overflow:hidden;border:1px solid #1d3327;border-radius:24px;padding:20px 18px;background:radial-gradient(circle at 88% 20%,#124a2c 0,#0b120e 62%)}
-  .badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#ffcf6b;border:1px solid #5c4816;border-radius:99px;padding:4px 9px}
+  #search,.fakesearch{flex:1;min-width:0;background:var(--b101713);color:var(--teef7f1);border:1px solid var(--b1d2a23);border-radius:14px;padding:11px 12px;font:inherit;font-size:14px}
+  #lang{flex:none;background:transparent;border:1px solid var(--b1d2a23);border-radius:12px;padding:10px 11px;font-size:13px;font-weight:700}
+  .hero{position:relative;overflow:hidden;border:1px solid var(--b1d3327);border-radius:24px;padding:20px 18px;background:radial-gradient(circle at 88% 20%,var(--b124a2c) 0,var(--b0b120e) 62%)}
+  .badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tffcf6b);border:1px solid var(--b5c4816);border-radius:99px;padding:4px 9px}
   h1{font-size:clamp(28px,9vw,36px);line-height:1.12;margin-top:14px;letter-spacing:-.02em;max-width:62%;min-height:2.3em}
-  h1 span{display:block;color:#22e57f}
-  .lead{color:#a9bcb1;font-size:14px;max-width:60%;margin-top:10px;min-height:84px}
+  h1 span{display:block;color:var(--t22e57f)}
+  .lead{color:var(--ta9bcb1);font-size:14px;max-width:60%;margin-top:10px;min-height:84px}
   .art{position:absolute;right:0;top:46px;width:40%;max-width:170px}
   .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;position:relative}
-  .cta a{display:flex;align-items:center;gap:8px;border-radius:14px;padding:13px 12px;font-weight:700;font-size:14px;text-decoration:none;color:#eef7f1;border:1px solid #2a4435;background:#0d1611}
-  .cta a.g{background:#22e57f;border-color:#22e57f;color:#04130a}
+  .cta a{display:flex;align-items:center;gap:8px;border-radius:14px;padding:13px 12px;font-weight:700;font-size:14px;text-decoration:none;color:var(--teef7f1);border:1px solid var(--b2a4435);background:var(--b0d1611)}
+  .cta a.g{background:var(--b22e57f);border-color:var(--b22e57f);color:var(--t04130a)}
   .nets{display:flex;gap:7px;overflow-x:auto;padding:14px 0 4px}
-  .nets button{flex:none;background:transparent;border:1px solid #1d2a23;border-radius:99px;padding:8px 12px;font-size:13px;color:#a9bcb1}
-  .nets button.on{border-color:#22e57f;color:#22e57f;font-weight:700}
+  .nets button{flex:none;background:transparent;border:1px solid var(--b1d2a23);border-radius:99px;padding:8px 12px;font-size:13px;color:var(--ta9bcb1)}
+  .nets button.on{border-color:var(--b22e57f);color:var(--t22e57f);font-weight:700}
   .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-  .stats div,.card{background:#0e1511;border:1px solid #1a261f;border-radius:18px;padding:14px}
-  .stats small{display:block;color:#8ea598;font-size:12px}
+  .stats div,.card{background:var(--b0e1511);border:1px solid var(--b1a261f);border-radius:18px;padding:14px}
+  .stats small{display:block;color:var(--t8ea598);font-size:12px}
   .stats b{display:block;font-size:23px;margin-top:2px}
-  .stats em{display:block;font-style:normal;color:#7d9186;font-size:11px}
+  .stats em{display:block;font-style:normal;color:var(--t7d9186);font-size:11px}
   section{padding-top:30px;scroll-margin-top:8px}
   /* Saat mencari, hasil naik ke dekat kolom cari */
   /* Halaman "Token saya": hanya daftar milik sendiri */
@@ -44,51 +47,53 @@
   #allview{display:none}
   body.tokview #allview{display:block}
   #filters{padding-top:0;margin-bottom:8px;flex-wrap:wrap;overflow:visible}
-  .seeall{display:block;width:100%;text-align:center;color:#7dffb0;border:1px solid #2a4a37;border-radius:12px;padding:12px;margin-top:10px;font-weight:700;text-decoration:none;background:transparent}
+  .seeall{display:block;width:100%;text-align:center;color:var(--t7dffb0);border:1px solid var(--b2a4a37);border-radius:12px;padding:12px;margin-top:10px;font-weight:700;text-decoration:none;background:transparent}
   body.tokview #seeall,body.mineview #seeall,body.searching #seeall{display:none}
   /* Beranda hanya menampilkan 3 token terbaru */
   body:not(.mineview):not(.searching) #list>:nth-child(n+4){display:none}
-  .netname{display:inline-block;font-size:11px;color:#22e57f;border:1px solid #2a4a37;border-radius:99px;padding:1px 8px}
+  .netname{display:inline-block;font-size:11px;color:var(--t22e57f);border:1px solid var(--b2a4a37);border-radius:99px;padding:1px 8px}
   #heronets .nets{flex-wrap:wrap;overflow:visible;position:relative;z-index:1}
-  body.mineview .tabs #tabtokens,body.tokview .tabs #tabtokens{color:#8ea598}
-  body.tokview .tabs .first{color:#8ea598}
-  body.tokview .tabs #tabtokens{color:#eef7f1}
+  body.mineview .tabs #tabtokens,body.tokview .tabs #tabtokens{color:var(--t8ea598)}
+  body.tokview .tabs .first{color:var(--t8ea598)}
+  body.tokview .tabs #tabtokens{color:var(--teef7f1)}
   body.searching .hero,body.searching .learn,body.searching .stats{display:none}
-  #lookup a{display:block;color:#7dffb0;border:1px solid #2a4a37;border-radius:12px;padding:12px;margin-top:6px;font-weight:700;text-decoration:none}
+  #lookup a{display:block;color:var(--t7dffb0);border:1px solid var(--b2a4a37);border-radius:12px;padding:12px;margin-top:6px;font-weight:700;text-decoration:none}
   h2{font-size:20px;margin-bottom:12px}
   .grid{display:grid;gap:10px}
-  .num{width:34px;height:34px;border-radius:10px;background:#22e57f;color:#04140b;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
-  .card p,.muted{color:#8ea598;font-size:14px}
-  .fee{font-size:36px;font-weight:800;color:#22e57f}
+  .num{width:34px;height:34px;border-radius:10px;background:var(--b22e57f);color:var(--t04140b);font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+  .card p,.muted{color:var(--t8ea598);font-size:14px}
+  .fee{font-size:36px;font-weight:800;color:var(--t22e57f)}
   .token{display:flex;gap:12px;align-items:center;position:relative}
-  .token:active{border-color:#22e57f}
-  .avatar{flex:none;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#04140b}
+  .token:active{border-color:var(--b22e57f)}
+  .avatar{flex:none;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--t04140b)}
   img.avatar{object-fit:cover}
   .token div:last-child{min-width:0;overflow-wrap:anywhere}
-  .token a{display:block;font-size:13px;color:#7dffb0}
+  .token a{display:block;font-size:13px;color:var(--t7dffb0)}
   .token a.open{color:inherit;font-size:16px;font-weight:700;text-decoration:none}
   .token a.open::after{content:"";position:absolute;inset:0;border-radius:18px}
   .token .links a{position:relative;z-index:1;width:fit-content}
   .token .desc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-  .token .go{color:#22e57f;font-weight:700}
-  #mine{width:100%;background:transparent;color:#7dffb0;border:1px solid #2a4a37;border-radius:12px;padding:12px;margin-top:10px;font-weight:700}
-  #mine.on{background:#22e57f;border-color:#22e57f;color:#04140b}
-  footer{padding-top:30px;color:#6f857a;font-size:13px;text-align:center}
-  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;height:74px;background:#0b110e;border-top:1px solid #1d2a23;display:flex;justify-content:center}
-  .tabs>*{flex:1;max-width:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;line-height:1.2;text-align:center;color:#8ea598;text-decoration:none;background:none;border:0;padding:0 2px}
-  .tabs .first{color:#eef7f1}
-  body.mineview .tabs .first{color:#8ea598}
-  body.mineview .tabs #tabmine{color:#eef7f1}
-  .tabs .fab{justify-content:flex-start;margin-top:-22px;color:#22e57f;font-weight:700}
-  .fab i{width:58px;height:58px;border-radius:50%;background:#22e57f;color:#04130a;display:grid;place-items:center;box-shadow:0 0 0 6px #070b09,0 0 24px #22e57f66}
+  .token .go{color:var(--t22e57f);font-weight:700}
+  #mine{width:100%;background:transparent;color:var(--t7dffb0);border:1px solid var(--b2a4a37);border-radius:12px;padding:12px;margin-top:10px;font-weight:700}
+  #mine.on{background:var(--b22e57f);border-color:var(--b22e57f);color:var(--t04140b)}
+  footer{padding-top:30px;color:var(--t6f857a);font-size:13px;text-align:center}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;height:74px;background:var(--b0b110e);border-top:1px solid var(--b1d2a23);display:flex;justify-content:center}
+  .tabs>*{flex:1;max-width:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;line-height:1.2;text-align:center;color:var(--t8ea598);text-decoration:none;background:none;border:0;padding:0 2px}
+  .tabs .first{color:var(--teef7f1)}
+  body.mineview .tabs .first{color:var(--t8ea598)}
+  body.mineview .tabs #tabmine{color:var(--teef7f1)}
+  .tabs .fab{justify-content:flex-start;margin-top:-22px;color:var(--t22e57f);font-weight:700}
+  .fab i{width:58px;height:58px;border-radius:50%;background:var(--b22e57f);color:var(--t04130a);display:grid;place-items:center;box-shadow:0 0 0 6px var(--b070b09),0 0 24px #22e57f66}
   .sheet{position:fixed;inset:0;z-index:9;background:#000b;display:flex;align-items:flex-end;justify-content:center}
-  .sheet>div{width:100%;max-width:520px;background:#0e1511;border-radius:24px 24px 0 0;padding:20px 22px 22px}
+  .sheet>div{width:100%;max-width:520px;background:var(--b0e1511);border-radius:24px 24px 0 0;padding:20px 22px 22px}
   .sheet b{display:block;font-size:19px;margin-bottom:10px}
-  .sheet button,.sheet a{display:flex;justify-content:space-between;width:100%;background:none;border:0;border-top:1px solid #1d2a23;padding:14px 4px;font-size:16px;color:#eef7f1;text-decoration:none;text-align:left}
-  .sheet button.on{color:#22e57f;font-weight:700}
+  .sheet button,.sheet a{display:flex;justify-content:space-between;width:100%;background:none;border:0;border-top:1px solid var(--b1d2a23);padding:14px 4px;font-size:16px;color:var(--teef7f1);text-decoration:none;text-align:left}
+  .sheet button.on{color:var(--t22e57f);font-weight:700}
   .sheet .muted{padding-top:10px;font-size:12px}
-  .learn{display:flex;align-items:center;gap:12px;margin-top:10px;text-decoration:none;color:#eef7f1;border-color:#2a4a37}
-  .learn span{font-size:26px}.learn div{flex:1}.learn small{display:block;color:#8ea598;font-size:12px}.learn i{font-style:normal;color:#22e57f;font-size:24px}
+  .learn{display:flex;align-items:center;gap:12px;margin-top:10px;text-decoration:none;color:var(--teef7f1);border-color:var(--b2a4a37)}
+  .learn span{font-size:26px}.learn div{flex:1}.learn small{display:block;color:var(--t8ea598);font-size:12px}.learn i{font-style:normal;color:var(--t22e57f);font-size:24px}
+  html.light #chart [fill="#eef7f1"]{fill:#10201a}
+  html.light .sheet,html.light .sheet a{color-scheme:light}
 </style>
 </head>
 <body>
@@ -101,7 +106,7 @@
   </div>
   <header class="hero">
     <span class="badge" id="badge"></span>
-    <h1><span style="color:#eef7f1" data-t="h1a"></span><span data-t="h1b"></span></h1>
+    <h1><span style="color:var(--teef7f1)" data-t="h1a"></span><span data-t="h1b"></span></h1>
     <p class="lead" data-t="lead"></p>
     <svg class="art" viewBox="0 0 150 190" aria-hidden="true"><g fill="none" stroke="#22e57f"><ellipse cx="78" cy="96" rx="72" ry="26" transform="rotate(-20 78 96)" opacity=".6" stroke-width="1.5"/><circle cx="78" cy="96" r="70" opacity=".16"/></g><g transform="translate(78 92) scale(.66) translate(-100 -112)"><path d="M100 14c32 46 66 78 66 116a66 66 0 0 1-132 0c0-38 34-70 66-116z" fill="#22e57f"/><path fill="#070b09" d="M84 82c-4 34-14 60-30 84 24-18 38-48 42-80zM112 88c-2 40-12 70-28 98 26-22 42-56 42-94zM140 108c-2 26-10 46-22 66 20-16 32-38 34-62z"/></g><circle cx="12" cy="122" r="5" fill="#eef7f1"/><g fill="#22e57f"><circle cx="144" cy="70" r="7"/><circle cx="108" cy="30" r="3"/></g></svg>
     <div id="heronets"><div class="nets" id="nets"></div></div>
@@ -160,11 +165,10 @@
   <a id="tabtokens" href="#tokens"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 7h10M10 12h10M10 17h10M5 7h.01M5 12h.01M5 17h.01"/></svg><span data-t="tokens"></span></a>
   <a class="fab" data-launch href="testnet.html"><i><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3.6 2 5 6 4 11l-2 2h-4l-2-2C7 9 8.4 5 12 3z"/><circle cx="12" cy="9.5" r="1.7"/><path d="M8.2 12.5L5 15.5V19l4-2M15.8 12.5l3.2 3V19l-4-2M10.5 19v2M13.5 19v2"/></svg></i><span>Launch</span></a>
   <button id="tabmine" type="button"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15a1 1 0 011 1v10H5a1 1 0 01-1-1zM4 8l11-4v4M16 14h1"/></svg><span data-t="mine"></span></button>
-  <button id="tabmore" type="button"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h.01M12 12h.01M18 12h.01"/></svg><span data-t="more"></span></button>
+  <a href="setting.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/><circle cx="12" cy="12" r="7"/></svg><span data-t="setting"></span></a>
 </nav>
 
 <div class="sheet" id="langsheet" hidden><div><b data-t="pick"></b><div id="langs"></div></div></div>
-<div class="sheet" id="moresheet" hidden><div><b data-t="more"></b><a href="belajar.html" data-t="learn"></a><a href="#cara" data-t="how"></a><a href="#fee" data-t="fees"></a><a href="#aman" data-t="before"></a><button type="button" id="morelang">🌐 <span data-t="pick"></span></button></div></div>
 
 <script>
 // Daftar jaringan latihan. Alamat Uniswap v3 dari halaman resminya.
@@ -356,6 +360,7 @@ var TEXT = {
 "tokpage": ["Token","Tokens","代币","Tokens","Token"],
 "loadmore": ["Muat lebih banyak","Load more","加载更多","Cargar más","Tải thêm"],
 "somefail": ["Belum bisa membaca: {nets}. Ketuk \"Muat lebih banyak\" untuk coba lagi.","Could not read: {nets}. Tap \"Load more\" to retry.","无法读取：{nets}。点击“加载更多”重试。","No se pudo leer: {nets}. Toca \"Cargar más\" para reintentar.","Chưa đọc được: {nets}. Chạm \"Tải thêm\" để thử lại."],
+"setting": ["Setting","Settings","设置","Ajustes","Cài đặt"],
 "connectmine": ["Sambungkan dompet","Connect wallet","连接钱包","Conectar billetera","Kết nối ví"],
 "nomatch": [
 "Tidak ada token yang cocok.",
@@ -626,9 +631,7 @@ function t(key, v) {
     $('langs').appendChild(b);
   });
   $('lang').onclick = function () { $('langsheet').hidden = false; };
-  $('tabmore').onclick = function () { $('moresheet').hidden = false; };
-  $('morelang').onclick = function () { $('moresheet').hidden = true; $('langsheet').hidden = false; };
-  [$('langsheet'), $('moresheet')].forEach(function (s) {
+  [$('langsheet')].forEach(function (s) {
     s.onclick = function (e) { if (e.target === s || e.target.tagName === 'A') s.hidden = true; };
   });
   $('tabmine').onclick = function () {
