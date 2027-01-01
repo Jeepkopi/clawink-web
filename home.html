@@ -23,7 +23,7 @@
   .badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tffcf6b);border:1px solid var(--b5c4816);border-radius:99px;padding:4px 9px}
   h1{font-size:clamp(28px,9vw,36px);line-height:1.12;margin-top:14px;letter-spacing:-.02em;max-width:62%;min-height:2.3em}
   h1 span{display:block;color:var(--t22e57f)}
-  .lead{color:var(--ta9bcb1);font-size:14px;max-width:60%;margin-top:10px;min-height:84px}
+  .lead{color:var(--ta9bcb1);font-size:14px;max-width:60%;margin-top:10px;min-height:42px}
   .art{position:absolute;right:0;top:46px;width:40%;max-width:170px}
   .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;position:relative}
   .cta a{display:flex;align-items:center;gap:8px;border-radius:14px;padding:13px 12px;font-weight:700;font-size:14px;text-decoration:none;color:var(--teef7f1);border:1px solid var(--b2a4435);background:var(--b0d1611)}
@@ -52,7 +52,8 @@
   /* Beranda hanya menampilkan 3 token terbaru */
   body:not(.mineview):not(.searching) #list>:nth-child(n+4){display:none}
   .netname{display:inline-block;font-size:11px;color:var(--t22e57f);border:1px solid var(--b2a4a37);border-radius:99px;padding:1px 8px}
-  #heronets .nets{flex-wrap:wrap;overflow:visible;position:relative;z-index:1}
+  #heronets{border-top:1.5px dashed var(--b2a4435);margin-top:14px;position:relative;z-index:1}
+  #heronets .nets{flex-wrap:wrap;overflow:visible}
   body.mineview .tabs #tabtokens,body.tokview .tabs #tabtokens{color:var(--t8ea598)}
   body.tokview .tabs .first{color:var(--t8ea598)}
   body.tokview .tabs #tabtokens{color:var(--teef7f1)}
