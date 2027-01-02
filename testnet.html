@@ -63,6 +63,8 @@
   .quick{display:flex;gap:8px}
   .quick button{flex:1;min-width:0;margin:6px 0;padding:9px 4px;font-size:13px}
   section.safety{border-top:0;margin-top:14px;padding-top:16px}
+  .shrow{display:flex;gap:8px;margin-top:10px}
+  .shrow a{flex:1;text-align:center;text-decoration:none;font-size:14px;font-weight:700;padding:12px 6px;border-radius:12px;background:var(--b14261c);color:var(--t7dffb0);border:1px solid var(--b2a4435)}
   button.copy{width:auto;display:inline-block;margin:0 0 0 6px;padding:3px 10px;font-size:12px;border-radius:8px;background:var(--b14261c);color:var(--t7dffb0);border:1px solid var(--b2a4435)}
   .tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;height:74px;background:var(--b0b110e);border-top:1px solid var(--b1d2a23);display:flex;justify-content:center}
   .tabs a{flex:1;max-width:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;line-height:1.2;text-align:center;color:var(--t8ea598);text-decoration:none;padding:0 2px}
@@ -140,6 +142,7 @@
     <div id="links" class="links"></div>
     <div id="linkwarn" class="muted" hidden>Info diisi pembuat token dan belum diperiksa. Hati-hati membuka link.</div>
     <div id="openline" hidden><a id="open" href="#">Buka halaman token ini</a></div>
+    <div class="shrow" id="shrow" hidden><a id="shtg" target="_blank" rel="noopener">↗ Telegram</a><a id="shx" target="_blank" rel="noopener">↗ X</a></div>
     <button id="share" class="alt" disabled>Salin link token</button>
     <input id="sharelink" readonly hidden aria-label="Link">
     <button id="reload" class="alt">Muat ulang data</button>
@@ -842,7 +845,7 @@ if (NET.coin) (function () {
     histSeq++; hist = null; $('chartbox').hidden = true;
     info = null;
     ['price', 'mcap', 'addr', 'mybal', 'reserve', 'feeEth', 'feeTok'].forEach(function (i) { $(i).textContent = '-'; });
-    $('safety').hidden = true; $('share').disabled = true; $('openline').hidden = true; $('sharelink').hidden = true;
+    $('safety').hidden = true; $('share').disabled = true; $('shrow').hidden = true; $('openline').hidden = true; $('sharelink').hidden = true;
     showInfo(null, null, false);
     estimates(); buttons();
   }
@@ -877,6 +880,10 @@ if (NET.coin) (function () {
     $('price').textContent = r[5] === null ? '-' : short(r[5] / BigInt(1000000000)) + ' ' + COIN;
     $('mcap').textContent = r[5] === null ? '-' : short(r[5]) + ' ' + COIN;
     $('share').disabled = false;
+    var shUrl = encodeURIComponent(tokenUrl(address)), shText = encodeURIComponent(r[0] + ' on ClawInk (testnet practice token)');
+    $('shtg').href = 'https://t.me/share/url?url=' + shUrl + '&text=' + shText;
+    $('shx').href = 'https://x.com/intent/post?text=' + shText + '&url=' + shUrl;
+    $('shrow').hidden = false;
     $('open').href = 'testnet.html?chain=' + NET_KEY + '&token=' + address;
     $('openline').hidden = !!TOKEN_ARG;
     $('mybal').textContent = account ? fmt(r[2]) + ' ' + r[0] : '-';
