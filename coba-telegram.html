@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ClawInk - Coba Telegram</title>
+<style>
+  body{margin:0;background:#070b09;color:#eef7f1;font:15px/1.5 system-ui,sans-serif}
+  .wrap{max-width:440px;margin:0 auto;padding:20px 16px}
+  h1{font-size:22px;margin:0 0 4px}
+  .muted{color:#8ea598;font-size:13px}
+  section{background:#101713;border:1px solid #1d2a23;border-radius:16px;padding:16px;margin-top:14px}
+  button{width:100%;padding:13px;border-radius:14px;border:0;background:#22e57f;color:#04140b;font:inherit;font-weight:700;margin-top:10px}
+  button:disabled{opacity:.45}
+  #log{white-space:pre-wrap;word-break:break-word;font-size:12px;color:#8ea598}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Coba login Telegram</h1>
+  <p class="muted">Halaman percobaan. Hanya menampilkan nama akun. Tidak membuat wallet dan tidak menyimpan apa pun.</p>
+  <section>
+    <div id="status" role="status">Memuat...</div>
+    <button id="login" type="button" disabled>Login dengan Telegram</button>
+  </section>
+  <section><div class="muted">Catatan teknis (kalau ada masalah, screenshot bagian ini)</div><div id="log">-</div></section>
+</div>
+<script>
+var CLIENT_ID = 9136587470, notes = [];
+function $(id) { return document.getElementById(id); }
+function note(x) { notes.push(String(x).slice(0, 200)); $('log').textContent = notes.slice(-10).join('\n'); }
+function say(x) { $('status').textContent = x; }
+window.addEventListener('error', function (e) { note(e.message || 'gagal memuat'); });
+function claims(t) {
+  var s = atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'));
+  return JSON.parse(decodeURIComponent(s.split('').map(function (c) { return '%' + ('0' + c.charCodeAt(0).toString(16)).slice(-2); }).join('')));
+}
+function done(r) {
+  if (!r || r.error) { say('Belum berhasil.'); note('Telegram: ' + (r && r.error || 'tanpa jawaban')); return; }
+  try {
+    var u = r.user || claims(r.id_token);
+    var name = u.name || u.given_name || u.first_name || '(tanpa nama)';
+    var user = u.preferred_username || u.username;
+    say('Berhasil. Halo, ' + name + (user ? ' (@' + user + ')' : ''));
+    note('login berhasil');
+  } catch (e) { say('Masuk, tapi nama tidak terbaca.'); note(e.message); }
+}
+var s = document.createElement('script');
+s.src = 'https://oauth.telegram.org/js/telegram-login.js';
+s.onload = function () {
+  try {
+    Telegram.Login.init({ client_id: CLIENT_ID, lang: 'en' }, done);
+    $('login').disabled = false;
+    $('login').onclick = function () { say('Menunggu Telegram...'); note('tombol ditekan'); try { Telegram.Login.open(); } catch (e) { note(e.message); } };
+    say('Siap. Ketuk tombol login.');
+    note('pustaka Telegram dimuat');
+  } catch (e) { say('Gagal menyiapkan.'); note(e.message); }
+};
+s.onerror = function () { say('Pustaka Telegram tidak bisa dimuat.'); note('script gagal dimuat'); };
+document.head.appendChild(s);
+</script>
+</body>
+</html>
