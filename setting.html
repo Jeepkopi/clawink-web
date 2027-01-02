@@ -102,14 +102,23 @@
     <div id="apps" hidden><a class="wide" id="mm" href="#" data-t="mm"></a><a class="wide" id="okx" href="#" data-t="okx"></a></div>
   </div>
   <div class="box"><h2>🔗 <span data-t="social"></span></h2>
-    <div class="line"><span>X / Telegram ClawInk</span><span class="soon" data-t="soon"></span></div>
-    <div class="line"><span data-t="socialin"></span><span class="soon" data-t="soon"></span></div>
+    <div class="small" id="tgwho" aria-live="polite"></div>
+    <button type="button" class="wide" id="tgin" data-t="tgin" disabled></button>
+    <button type="button" class="wide" id="tgout" data-t="forget" hidden></button>
+    <div class="small" style="margin:8px 0" data-t="tgnote"></div>
+    <div class="line" style="border-top:1px solid var(--line)"><span data-t="cx"></span><span class="soon" data-t="soon"></span></div>
+    <div class="line"><span data-t="cg"></span><span class="soon" data-t="soon"></span></div>
+    <div class="line"><span data-t="ce"></span><span class="soon" data-t="soon"></span></div>
   </div>
   <div class="box"><h2>📘 <span data-t="help"></span></h2>
     <a class="line" href="belajar.html"><span data-t="learn"></span><span>›</span></a>
     <a class="line" href="home.html#cara"><span data-t="how"></span><span>›</span></a>
     <a class="line" href="home.html#fee"><span data-t="fees"></span><span>›</span></a>
     <a class="line" href="home.html#aman"><span data-t="safe"></span><span>›</span></a>
+  </div>
+  <div class="box"><h2>📣 <span data-t="ours"></span></h2>
+    <div class="line"><span>Telegram</span><span class="soon" data-t="soon"></span></div>
+    <div class="line"><span>X</span><span class="soon" data-t="soon"></span></div>
   </div>
 </div>
 <nav class="tabs">
@@ -126,7 +135,12 @@ var T={"title":["Setting","Settings","设置","Ajustes","Cài đặt"],"lang":["
 "forget":["Putuskan","Disconnect","断开连接","Desconectar","Ngắt kết nối"],"none":["Belum tersambung","Not connected","未连接","Sin conectar","Chưa kết nối"],
 "on":["Tersambung: ","Connected: ","已连接：","Conectada: ","Đã kết nối: "],"fail":["Belum tersambung. Coba lagi.","Not connected. Try again.","未连接。请重试。","No se conectó. Inténtalo de nuevo.","Chưa kết nối. Hãy thử lại."],
 "mm":["Buka di MetaMask","Open in MetaMask","在 MetaMask 中打开","Abrir en MetaMask","Mở trong MetaMask"],"okx":["Buka di OKX Wallet","Open in OKX Wallet","在 OKX Wallet 中打开","Abrir en OKX Wallet","Mở trong OKX Wallet"],
-"social":["Media sosial","Social media","社交媒体","Redes sociales","Mạng xã hội"],"socialin":["Konek X / Telegram","Connect X / Telegram","连接 X / Telegram","Conectar X / Telegram","Kết nối X / Telegram"],
+"social":["Media sosial","Social media","社交媒体","Redes sociales","Mạng xã hội"],"tgin":["Konek Telegram","Connect Telegram","连接 Telegram","Conectar Telegram","Kết nối Telegram"],
+"tghi":["Halo, ","Hi, ","你好，","Hola, ","Chào, "],
+"tgfail":["Belum tersambung. Coba lagi lewat Chrome.","Not connected. Try again in Chrome.","未连接。请用 Chrome 重试。","No se conectó. Prueba de nuevo en Chrome.","Chưa kết nối. Hãy thử lại bằng Chrome."],
+"tgnote":["Hanya untuk menampilkan namamu di HP ini. Jual beli tetap pakai dompet.","Only shows your name on this device. Trading still uses your wallet.","仅在本设备显示你的名字。交易仍使用钱包。","Solo muestra tu nombre en este dispositivo. Para operar se usa la billetera.","Chỉ hiển thị tên bạn trên thiết bị này. Giao dịch vẫn dùng ví."],
+"ours":["Medsos ClawInk","ClawInk social media","ClawInk 社交媒体","Redes de ClawInk","Mạng xã hội ClawInk"],
+"cx":["Konek X","Connect X","连接 X","Conectar X","Kết nối X"],"cg":["Konek Google","Connect Google","连接 Google","Conectar Google","Kết nối Google"],"ce":["Konek email","Connect email","连接邮箱","Conectar correo","Kết nối email"],
 "soon":["Segera hadir","Coming soon","即将推出","Próximamente","Sắp có"],"help":["Bantuan","Help","帮助","Ayuda","Trợ giúp"],
 "learn":["Belajar dari nol","Learn from zero","从零开始学","Aprende desde cero","Học từ đầu"],"how":["Cara kerja","How it works","如何运作","Cómo funciona","Cách hoạt động"],
 "fees":["Fee","Fees","手续费","Comisiones","Phí"],"safe":["Sebelum memakai","Before you use it","使用前须知","Antes de usarlo","Trước khi sử dụng"]};
@@ -136,6 +150,8 @@ function $(i){return document.getElementById(i)}
 function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function put(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 var LANG=LANGS.some(function(l){return l[0]===get('lang')})?get('lang'):'en',account='',failed=false;
+var tgReady=false,tgFailed=false,tgMem=null;
+function tgUser(){try{var o=JSON.parse(get('tg'));if(o&&o.n)return o}catch(e){}return tgMem}
 function n(){return LANGS.map(function(l){return l[0]}).indexOf(LANG)}
 function paint(){var i=n();document.documentElement.lang=LANG;
  Array.from(document.querySelectorAll('[data-t]')).forEach(function(e){e.textContent=T[e.getAttribute('data-t')][i]});
@@ -146,6 +162,8 @@ function paint(){var i=n();document.documentElement.lang=LANG;
  var isLight=document.documentElement.classList.contains('light');
  $('lightbtn').className='pick'+(isLight?' on':'');$('dark').className='pick'+(isLight?'':' on');
  $('who').textContent=account?T.on[i]+account.slice(0,6)+'...'+account.slice(-4):(failed?T.fail[i]:T.none[i]);
+ var tg=tgUser();$('tgwho').textContent=tg?T.tghi[i]+tg.n+(tg.u?' (@'+tg.u+')':''):(tgFailed?T.tgfail[i]:T.none[i]);
+ $('tgin').hidden=!!tg;$('tgin').disabled=!tgReady;$('tgout').hidden=!tg;
  var has=!!window.ethereum;$('connect').hidden=!has||!!account;$('forget').hidden=!account;$('apps').hidden=has;}
 function theme(v){document.documentElement.classList.toggle('light',v==='light');put('theme',v);paint()}
 $('dark').onclick=function(){theme('dark')};$('lightbtn').onclick=function(){theme('light')};
@@ -153,6 +171,17 @@ $('connect').onclick=async function(){failed=false;try{account=(await window.eth
 $('forget').onclick=function(){account='';put('wallet','0');paint()};
 $('mm').href='https://metamask.app.link/dapp/'+location.host+location.pathname;
 $('okx').href='https://web3.okx.com/download?deeplink='+encodeURIComponent('okx://wallet/dapp/url?dappUrl='+encodeURIComponent('https://'+location.host+location.pathname));
+// login Telegram: nama hanya untuk tampilan (tidak diperiksa server), jangan dipakai untuk izin apa pun
+function tgDone(r){tgFailed=true;
+ try{if(r&&!r.error){var u=r.user;if(!u){var t=r.id_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+    u=JSON.parse(decodeURIComponent(atob(t).split('').map(function(c){return'%'+('0'+c.charCodeAt(0).toString(16)).slice(-2)}).join('')))}
+   tgMem={n:String(u.name||u.given_name||u.first_name||'Telegram').slice(0,60),u:String(u.preferred_username||u.username||'').slice(0,40)};
+   put('tg',JSON.stringify(tgMem));tgFailed=false}}catch(e){}paint()}
+$('tgin').onclick=function(){tgFailed=false;try{Telegram.Login.open()}catch(e){tgFailed=true}paint()};
+$('tgout').onclick=function(){tgMem=null;put('tg','');paint()};
+(function(){var x=document.createElement('script');x.src='https://oauth.telegram.org/js/telegram-login.js';
+ x.onload=function(){try{Telegram.Login.init({client_id:9136587470,lang:LANG==='zh'?'zh-hans':LANG},tgDone);tgReady=true}catch(e){tgFailed=true}paint()};
+ x.onerror=function(){tgFailed=true;paint()};document.head.appendChild(x)})();
 paint();
 (async function(){try{if(window.ethereum&&get('wallet')!=='0'){account=(await window.ethereum.request({method:'eth_accounts'}))[0]||'';paint()}}catch(e){}})();
 </script></body></html>
